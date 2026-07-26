@@ -27,5 +27,15 @@
         {% endif %}
       </span>
     {% endif %}
+
+    {% assign stage = document.stage | default: "evergreen" | downcase %}
+    {% if document.id or document.stage %}
+      <span class="page__meta-sep"></span>
+      <span class="stage-badge stage-{{ stage }}">
+        {% if stage == 'seedling' %}🌱 Seedling
+        {% elsif stage == 'budding' %}🌿 Budding
+        {% else %}🌳 Evergreen{% endif %}
+      </span>
+    {% endif %}
   </p>
 {% endif %}

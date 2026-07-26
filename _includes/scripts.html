@@ -21,6 +21,9 @@
 {% include analytics.html %}
 {% include /comments-providers/scripts.html %}
 
+<!-- Digital Garden Engine -->
+<script src="{{ '/assets/js/digital-garden.js' | relative_url }}"></script>
+
 {% if site.after_footer_scripts %}
   {% for script in site.after_footer_scripts %}
     <script src="{{ script | relative_url }}"></script>

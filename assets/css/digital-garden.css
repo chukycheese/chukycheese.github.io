@@ -1,0 +1,358 @@
+/* ==========================================================================
+   DIGITAL GARDEN & SECOND BRAIN DESIGN SYSTEM
+   ========================================================================== */
+
+:root {
+  --dg-seedling-color: #27ae60;
+  --dg-seedling-bg: rgba(39, 174, 96, 0.12);
+  --dg-seedling-border: rgba(39, 174, 96, 0.35);
+
+  --dg-budding-color: #d35400;
+  --dg-budding-bg: rgba(211, 84, 0, 0.12);
+  --dg-budding-border: rgba(211, 84, 0, 0.35);
+
+  --dg-evergreen-color: #8e44ad;
+  --dg-evergreen-bg: rgba(142, 68, 173, 0.12);
+  --dg-evergreen-border: rgba(142, 68, 173, 0.35);
+
+  --dg-card-bg: rgba(255, 255, 255, 0.85);
+  --dg-card-border: rgba(0, 0, 0, 0.08);
+  --dg-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+}
+
+/* Dark Mode Overrides */
+html[theme="dark"] :root,
+body.dark-mode {
+  --dg-card-bg: rgba(30, 35, 45, 0.9);
+  --dg-card-border: rgba(255, 255, 255, 0.1);
+  --dg-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+}
+
+/* --------------------------------------------------------------------------
+   GROWTH STAGE BADGES
+   -------------------------------------------------------------------------- */
+.stage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 20px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  transition: all 0.2s ease-in-out;
+  text-transform: capitalize;
+  text-decoration: none !important;
+  vertical-align: middle;
+}
+
+.stage-badge.stage-seedling {
+  color: var(--dg-seedling-color);
+  background: var(--dg-seedling-bg);
+  border: 1px solid var(--dg-seedling-border);
+}
+
+.stage-badge.stage-budding {
+  color: var(--dg-budding-color);
+  background: var(--dg-budding-bg);
+  border: 1px solid var(--dg-budding-border);
+}
+
+.stage-badge.stage-evergreen {
+  color: var(--dg-evergreen-color);
+  background: var(--dg-evergreen-bg);
+  border: 1px solid var(--dg-evergreen-border);
+}
+
+.page__meta-tended {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: #7a8288;
+  margin-left: 0.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   BACKLINKS / LINKED REFERENCES SECTION
+   -------------------------------------------------------------------------- */
+.digital-garden-backlinks {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 2px dashed rgba(0, 0, 0, 0.08);
+}
+
+.digital-garden-backlinks h3 {
+  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.2rem;
+  color: inherit;
+}
+
+.backlinks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+.backlink-card {
+  display: block;
+  padding: 1.1rem;
+  border-radius: 12px;
+  background: var(--dg-card-bg);
+  border: 1px solid var(--dg-card-border);
+  box-shadow: var(--dg-shadow);
+  text-decoration: none !important;
+  color: inherit !important;
+  backdrop-filter: blur(8px);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.backlink-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.12);
+  border-color: rgba(39, 174, 96, 0.4);
+}
+
+.backlink-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.backlink-card-title {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.3;
+  margin: 0;
+  color: #2b2b2b;
+}
+
+html[theme="dark"] .backlink-card-title {
+  color: #e2e8f0;
+}
+
+.backlink-card-excerpt {
+  font-size: 0.85rem;
+  color: #666;
+  margin-top: 0.4rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   NOTE LINK HOVER POPOVER PREVIEWS
+   -------------------------------------------------------------------------- */
+.dg-popover-preview {
+  position: fixed;
+  z-index: 9999;
+  width: 320px;
+  max-width: 90vw;
+  padding: 1.2rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px) scale(0.97);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+  pointer-events: none;
+}
+
+.dg-popover-preview.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.dg-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.dg-popover-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+  color: #1a202c;
+}
+
+.dg-popover-meta {
+  font-size: 0.78rem;
+  color: #718096;
+  margin-bottom: 0.6rem;
+}
+
+.dg-popover-excerpt {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #4a5568;
+}
+
+/* --------------------------------------------------------------------------
+   DEDICATED GARDEN EXPLORER PAGE & KNOWLEDGE GRAPH
+   -------------------------------------------------------------------------- */
+.garden-hero {
+  text-align: center;
+  padding: 2.5rem 1.5rem 1.5rem;
+  background: linear-gradient(135deg, rgba(39, 174, 96, 0.08), rgba(142, 68, 173, 0.08));
+  border-radius: 16px;
+  margin-bottom: 2rem;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.garden-hero h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+
+.garden-hero p {
+  font-size: 1.1rem;
+  color: #555;
+  max-width: 650px;
+  margin: 0 auto 1.5rem;
+}
+
+.garden-stats {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+
+.garden-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.2rem;
+  background: var(--dg-card-bg);
+  border-radius: 30px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* Controls & Filter Pills */
+.garden-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.garden-filter-pills {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.filter-pill {
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #fff;
+  color: #444;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-pill:hover,
+.filter-pill.active {
+  background: #27ae60;
+  color: #fff;
+  border-color: #27ae60;
+  box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3);
+}
+
+.garden-search-box input {
+  padding: 0.45rem 1rem;
+  border-radius: 20px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  font-size: 0.9rem;
+  outline: none;
+  min-width: 240px;
+}
+
+.garden-search-box input:focus {
+  border-color: #27ae60;
+  box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.2);
+}
+
+/* Knowledge Graph Container */
+.knowledge-graph-container {
+  position: relative;
+  width: 100%;
+  height: 480px;
+  background: rgba(245, 247, 250, 0.8);
+  border-radius: 16px;
+  border: 1px solid var(--dg-card-border);
+  overflow: hidden;
+  margin-bottom: 2.5rem;
+  box-shadow: var(--dg-shadow);
+}
+
+html[theme="dark"] .knowledge-graph-container {
+  background: rgba(18, 22, 30, 0.9);
+}
+
+#garden-graph-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+#garden-graph-canvas:active {
+  cursor: grabbing;
+}
+
+.graph-overlay-hint {
+  position: absolute;
+  bottom: 12px;
+  right: 16px;
+  font-size: 0.78rem;
+  color: #888;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 4px 10px;
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+/* Mini Graph Widget on Post Pages */
+.mini-graph-widget {
+  margin: 2rem 0;
+  padding: 1rem;
+  background: var(--dg-card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--dg-card-border);
+}
+
+.mini-graph-header {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#mini-graph-canvas {
+  width: 100%;
+  height: 220px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.02);
+}
