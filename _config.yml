@@ -28,9 +28,9 @@ teaser                   : "/assets/images/chukycheese profile.jpeg"
 # breadcrumbs            : false # true, false (default)
 words_per_minute         : 150
 comments:
-  provider               : "discus" # false (default), "disqus", "discourse", "facebook", "google-plus", "staticman", "staticman_v2", "utterances", "custom"
+  provider               : "giscus" # false (default), "disqus", "discourse", "facebook", "google-plus", "staticman", "staticman_v2", "utterances", "giscus", "custom"
   disqus:
-    shortname            : "https://chukycheese.disqus.com"
+    shortname            : # e.g. mmistakes
   discourse:
     server               : # https://meta.discourse.org/t/embedding-discourse-comments-via-javascript/31963 , e.g.: meta.discourse.org
   facebook:
@@ -42,12 +42,17 @@ comments:
     theme                : # "github-light" (default), "github-dark"
     issue_term           : # "pathname" (default)
   giscus:
-    repo_id              : # Shown during giscus setup at https://giscus.app
-    category_name        : # Full text name of the category
-    category_id          : # Shown during giscus setup at https://giscus.app
-    discussion_term      : # "pathname" (default), "url", "title", "og:title"
-    reactions_enabled    : # '1' for enabled (default), '0' for disabled
-    theme                : # "light" (default), "dark", "dark_dimmed", "transparent_dark", "preferred_color_scheme"
+    repo                 : "chukycheese/chukycheese.github.io"
+    repo_id              : "MDEwOlJlcG9zaXRvcnkxNjM4MTA2NDE="
+    category             : "Announcements"
+    category_id          : "DIC_kwDOCcONUc4DNXCX"
+    mapping              : "pathname"
+    strict               : "0"
+    reactions_enabled    : "1"
+    emit_metadata        : "0"
+    input_position       : "bottom"
+    theme                : "preferred_color_scheme"
+    lang                 : "ko"
   staticman:
     branch               : # "master"
     endpoint             : # "https://{your Staticman v3 API}/v3/entry/github/"
