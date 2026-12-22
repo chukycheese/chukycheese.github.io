@@ -14,8 +14,7 @@ description: 미국에서 하루에 5,500만 개씩 잡히는 회의가 왜 비�
 ---
 
 * 원문: [How to Make Meetings Less Terrible](https://gen.medium.com/how-to-make-meetings-less-terrible-3d977542ab3c)
-* 팟캐스트: [How to Make Meetings Less Terrible (Ep. 389)
-](http://freakonomics.com/podcast/meetings/)
+* 팟캐스트: [How to Make Meetings Less Terrible (Ep. 389)](https://freakonomics.com/podcast/how-to-make-meetings-less-terrible-ep-389/)
 
 미국에서만도 하루에 5,500만 개의 회의가 잡힌다. 이들 중 대부분은 끔찍할만큼 비생산적이며 사무실을 숨막히는 곳으로 만든다. 더 나은 아젠다와 더 적은 사람들, 그리고 건전한 논쟁을 포용함으로써 혁명은 이제 시작된다.
 

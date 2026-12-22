@@ -70,7 +70,7 @@ description: 통계학의 68, 95, 99.7 법칙(경험 법칙)을 정리한 번역
 
 ### 참고
 
-Mónica Blanco and Marta Ginovart. How to introduce historically the normal distribution in engineering education: a classroom experiment. Retrieved December 28 2015. http://upcommons.upc.edu/bitstream/handle/2117/6483/howtointroduce.pdf
+Mónica Blanco and Marta Ginovart. [How to introduce historically the normal distribution in engineering education: a classroom experiment](https://upcommons.upc.edu/bitstream/handle/2117/6483/howtointroduce.pdf). Retrieved December 28 2015.
 
 ### 출처
 

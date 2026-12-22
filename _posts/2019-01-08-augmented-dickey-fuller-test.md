@@ -70,7 +70,7 @@ $DF_{\tau} = \frac{\hat{\gamma}}{SE(\hat{\gamma})}$
 
 Excel 은 ADF 검정을 위한 함수가 만들어져 있지는 않다. 하지만 회귀분석과 t 검정의 기능을 활용해서 여러분의 자료에 직접 실행할 수는 있다.
 그 단계는 쉽지 않고, 여러 formula 를 요구한다(R 이나 SAS 같은 다른 소프트웨어에서는 훨씬 더 쉽다).
-*[principles of Econometrics](http://econweb.tamu.edu/hwang/CLASS/Ecmt463/Lecture%20Notes/Excel/Excel_Lessons.pdf)* 의 181-185쪽에서 필요한 설정과 공식을 명확한 그림으로 보여준다.
+*[principles of Econometrics](https://web.archive.org/web/20150723154006/http://econweb.tamu.edu/hwang/CLASS/Ecmt463/Lecture%20Notes/Excel/Excel_Lessons.pdf)* 의 181-185쪽에서 필요한 설정과 공식을 명확한 그림으로 보여준다.
 
 ### R
 
@@ -94,7 +94,7 @@ R 에서 다른 함수들로는 `forecast` 패키지의 *nsdiffs* 함수와 `fUn
 ### 참고 자료
 
 Fuller, W. A. (1976). Introduction to Statistical Time Series. New York: John Wiley and Sons. ISBN 0-471-28715-6.
-Ogunc, A. & Hill, C. (2008) Using Excel: Companion to Principles of Econometrics, Third Edition. Retrieved January 4, 2017 from: http://econweb.tamu.edu/hwang/CLASS/Ecmt463/Lecture%20Notes/Excel/Excel_Lessons.pdf
+Ogunc, A. & Hill, C. (2008) [Using Excel: Companion to Principles of Econometrics, Third Edition](https://web.archive.org/web/20150723154006/http://econweb.tamu.edu/hwang/CLASS/Ecmt463/Lecture%20Notes/Excel/Excel_Lessons.pdf). (Archived from original TAMU lecture notes)
 
 ### 출처
 

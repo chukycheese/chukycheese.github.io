@@ -23,7 +23,7 @@ z-값들 사이의 넓이를 구하고자 한다면, 그 두 z-값들이 평균�
 
 ![normal distribution with z-scores on opposite sides of mean](https://www.statisticshowto.datasciencecentral.com/wp-content/uploads/2009/08/normal-distribution-opposite-side-of-mean-300x123.png)
 
-![z-table1](http://statcalculators.com/wp-content/uploads/2018/02/z-score-02.png)
+![z-table1](https://statcalculators.com/wp-content/uploads/2018/02/z-score-02.png)
 ![z-table2](https://www.dummies.com/wp-content/uploads/451654.image0.jpg)
 ![z-table3](https://www.dummies.com/wp-content/uploads/451655.image1.jpg)
 
