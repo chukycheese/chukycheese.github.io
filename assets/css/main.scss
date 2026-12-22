@@ -5,5 +5,57 @@ search: false
 
 @charset "utf-8";
 
+/* ============================================================================
+   Editorial restyle — design decisions (2026-12)
+   ----------------------------------------------------------------------------
+   Direction: quiet, editorial, typography-first. Reading comes first;
+   archive browsing and search second. No decoration.
+
+   FONTS (Google Fonts, max 2 families, display=swap, preconnected in
+   _includes/head/custom.html):
+   - Newsreader (opsz 6..72 variable; 400/500/700 + italic 400) — Latin voice
+     for headings AND body. The optical-size axis gives display cuts for
+     headings and a text cut for body copy from one family; italics serve
+     blockquotes/captions. Chosen over Fraunces (too display-y for running
+     text) and Source Serif 4 (more corporate than editorial).
+   - Noto Serif KR (400/600) — the essays are written in Korean, so a Korean
+     serif is what readers actually see most; Newsreader has no Hangul.
+     Google Fonts serves it in unicode-range slices, so only needed subsets
+     download. Together: 2 families.
+   - Meta (dates, categories, masthead, labels) = system sans stack set in
+     small uppercase with 0.09em tracking — wayfinding, not voice, and keeps
+     families at two. Explicit fallbacks everywhere:
+     Newsreader, "Noto Serif KR", NanMyeongjo, Batang, Georgia, serif.
+   - Body copy: 17px, line-height 1.75, capped at 68ch (66-72 range),
+     left-aligned; headings tracked -0.01..-0.022em.
+
+   COLOR (oklch + color-mix, tokens in _sass/custom/_tokens.scss):
+   - Warm paper neutrals, single hue (~80 in oklch), no pure #000/#fff.
+     7-step warm gray lamp: --gray-1 (L 0.925) … --gray-6 (L 0.40) + --ink
+     (L 0.28); hierarchy survives grayscale (weight/size/space do the work).
+   - Accent (terracotta/oxblood, continuing dirt's #d35c5c + sand #e9dcbe
+     mood): light --accent oklch(0.46 0.125 33), hover oxblood
+     oklch(0.39 0.13 33); dark --accent oklch(0.72 0.105 40) (muted clay,
+     same warm hue). Accent is used ONLY for links, selection and focus.
+   - Dark palette: prefers-color-scheme only, no JS toggle; same warm hue,
+     inverted lamp, code panel deepens. giscus already follows the OS
+     (preferred_color_scheme).
+
+   SURFACES: masthead, post meta, blockquotes, code (warm tint), tables,
+   footnotes, archive year groups + hairlines, search overlay, giscus area,
+   footer, buttons. Spacing via clamp() tokens (--space-*), group gaps
+   exceed in-group gaps. Same-size card rows are broken up (related posts
+   render as quiet text rows).
+
+   MOTION: color/opacity only; theme intro fades disabled; everything
+   collapses under prefers-reduced-motion.
+
+   SCOPE: assets/css/main.scss, _sass/custom/*, _includes/head/custom.html
+   only — no layouts/front-matter changes; lunr search, giscus and CI are
+   untouched.
+   ========================================================================== */
+
 @import "minimal-mistakes/skins/{{ site.minimal_mistakes_skin | default: 'default' }}"; // skin
+@import "custom/tokens"; // palette overrides (compile-time) + runtime custom properties
 @import "minimal-mistakes"; // main partials
+@import "custom/custom"; // editorial restyle — typography + surfaces, compiled last

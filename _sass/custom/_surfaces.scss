@@ -1,0 +1,463 @@
+/* ==========================================================================
+   Editorial restyle — surfaces
+   --------------------------------------------------------------------------
+   Masthead, tables, code, archive hairlines, search overlay, comments,
+   footer, sidebar, buttons. Every rule binds to tokens so the dark palette
+   in _tokens.scss carries it; the dark block at the bottom only mops up
+   colors baked into theme partials we do not re-declare.
+   ========================================================================== */
+
+/* --- masthead --------------------------------------------------------------- */
+
+.masthead {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line-soft);
+
+  &__inner-wrap {
+    padding-top: var(--space-s);
+    padding-bottom: var(--space-s);
+  }
+}
+
+.site-title {
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.site-subtitle {
+  font-family: var(--font-ui);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.masthead a {
+  color: var(--gray-6);
+
+  &:hover { color: var(--accent); }
+}
+
+.masthead__menu-item--lg a,
+.site-title { color: var(--ink); }
+
+.search__toggle {
+  color: var(--gray-5);
+
+  &:hover { color: var(--accent); background: transparent; }
+}
+
+/* mobile dropdown panel baked to $background-color */
+.greedy-nav .hidden-links {
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+/* --- archive: year groups + hairlines ---------------------------------------- */
+
+.archive__subtitle {
+  margin: var(--space-xl) 0 var(--space-s);
+  padding-bottom: var(--space-xs);
+  font-size: 0.72rem;
+  border-bottom: 1px solid var(--line);
+
+  &:first-child { margin-top: 0; }
+}
+
+.entries-list {
+  .list__item {
+    margin-bottom: 0;
+    padding: var(--space-s) 0;
+    border-bottom: 1px solid var(--line-soft);
+
+    &:last-child { border-bottom: 0; }
+  }
+
+  .page__meta { margin: 0.25em 0 0.1em; }
+}
+
+.archive__item-title {
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.008em;
+}
+
+.archive__item-excerpt {
+  margin-top: 0.35em;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--gray-5);
+}
+
+.archive__item-title a + a {
+  color: var(--gray-4);
+}
+
+/* year jump index on post pages */
+.taxonomy__index {
+  margin: var(--space-l) 0;
+  padding: 0;
+
+  a {
+    padding: 0.35em 0;
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+    border-bottom: 1px solid var(--line-soft);
+
+    strong { color: var(--ink); font-weight: 600; }
+    span { color: var(--muted); }
+    &:hover strong { color: var(--accent); }
+  }
+}
+
+.taxonomy__section {
+  &:not(:last-child) {
+    margin-bottom: var(--space-l);
+    padding-bottom: var(--space-m);
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .archive__subtitle { margin-top: 0; }
+}
+
+.taxonomy__title { color: var(--muted); }
+
+.page__taxonomy-item {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+  }
+}
+
+.back-to-top {
+  font-size: 0.6875rem;
+
+  &:hover { color: var(--accent); }
+}
+
+/* related posts — quiet list, not repeated cards */
+.page__related {
+  margin-top: var(--space-l);
+  padding-top: var(--space-s);
+  border-top: 1px solid var(--line-soft);
+
+  .grid__item .archive__item-title { font-size: 1rem; }
+}
+
+/* share row */
+.page__share {
+  margin-top: var(--space-l);
+  padding-top: var(--space-s);
+  border-top: 1px solid var(--line-soft);
+}
+
+/* --- tables: hairlines, uppercase heads ---------------------------------------- */
+
+table {
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+thead {
+  background: transparent;
+  border-bottom: 2px solid var(--line);
+}
+
+th {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--gray-5);
+  padding: 0.5em 0.75em;
+}
+
+td {
+  padding: 0.5em 0.75em;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+/* dataframe tables are styled inline in the layout; keep hover on-palette */
+.initial-content table.dataframe tr:hover { background: var(--accent-wash); }
+
+/* --- code: warm-tinted panel (dirt base16 tokens stay for syntax) ---------------- */
+
+div.highlighter-rouge,
+figure.highlight {
+  background: var(--code-panel);
+  border-radius: var(--radius-l);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  box-shadow: none;
+
+  > pre,
+  pre.highlight { padding: 1em 1.25em; }
+}
+
+.highlight table td.gutter,
+.highlight table td.rouge-gutter {
+  color: var(--gray-4);
+  border-right: 1px solid var(--gray-3);
+}
+
+/* --- search overlay (lunr) -------------------------------------------------------- */
+
+.search-content {
+  background: var(--paper);
+  border-top: 1px solid var(--line-soft);
+  padding-top: var(--space-m);
+  padding-bottom: var(--space-l);
+  min-height: 60vh;
+
+  .search-input {
+    width: 100%;
+    max-width: var(--measure);
+    padding: 0 0 0.4em;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
+    color: var(--ink);
+    caret-color: var(--accent);
+
+    &::placeholder { color: var(--gray-4); }
+
+    &:focus {
+      border-bottom-color: var(--accent);
+      outline: none;
+      box-shadow: none;
+      background: transparent;
+    }
+  }
+
+  .results {
+    max-width: var(--measure);
+
+    .archive__item {
+      padding: var(--space-s) 0;
+      border-bottom: 1px solid var(--line-soft);
+      margin-bottom: 0;
+    }
+
+    .archive__item-title a { color: var(--ink); }
+    .archive__item-title a:hover { color: var(--accent); }
+    .archive__item-excerpt { margin-bottom: 0; }
+  }
+}
+
+/* --- comments / giscus -------------------------------------------------------------- */
+
+.page__comments {
+  margin-top: var(--space-xl);
+  padding-top: var(--space-s);
+  border-top: 1px solid var(--line);
+}
+
+.page__comments-title {
+  margin-bottom: var(--space-m);
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* --- footer --------------------------------------------------------------------------- */
+
+.page__footer {
+  background: transparent;
+  border-top: 1px solid var(--line-soft);
+  margin-top: var(--space-xl);
+  color: var(--muted);
+
+  footer {
+    padding-top: var(--space-m);
+    padding-bottom: var(--space-l);
+  }
+
+  a:hover { color: var(--accent); text-decoration: none; }
+
+  .fas, .fab, .far { color: var(--gray-4); }
+}
+
+/* --- sidebar / author ------------------------------------------------------------------- */
+
+.sidebar .author__avatar img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+.sidebar .author__name {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+
+  a { color: var(--ink); }
+}
+
+.sidebar .author__urls-wrapper .btn { display: none; }
+
+.sidebar .author__urls {
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 0;
+  box-shadow: none;
+  background: transparent;
+
+  li a .label { font-family: var(--font-ui); font-size: 0.8125rem; }
+  .fas, .fab, .far { color: var(--gray-4); }
+}
+
+/* --- toc (notes pages) --------------------------------------------------------------------- */
+
+.toc {
+  background: var(--raised);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-l);
+  box-shadow: none;
+  font-family: var(--font-ui);
+  color: var(--gray-6);
+
+  .nav__title {
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  a { color: var(--gray-6); }
+  a:hover { color: var(--accent); }
+}
+
+/* --- buttons: quiet outline ------------------------------------------------------------------- */
+
+.btn {
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  padding: 0.5em 1.1em;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--gray-6);
+  box-shadow: none;
+
+  &:hover {
+    background: var(--raised);
+    border-color: var(--gray-3);
+    color: var(--ink);
+  }
+}
+
+.btn--primary,
+.btn--inverse,
+.btn--light-outline {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--gray-6);
+
+  &:hover {
+    background: var(--raised);
+    color: var(--ink);
+  }
+}
+
+/* --- forms --------------------------------------------------------------------------------------- */
+
+input[type="text"],
+input[type="email"],
+input[type="url"],
+input[type="search"],
+textarea {
+  background: var(--raised);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+
+  &:focus {
+    border-color: var(--accent);
+    box-shadow: none;
+    background: var(--raised);
+    outline: none;
+  }
+}
+
+/* --- notices keep tint but stay legible in dark ---------------------------------------------------- */
+
+.notice {
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+/* --- pagination ------------------------------------------------------------------------------------- */
+
+.pagination {
+  ul {
+    box-shadow: none;
+
+    li a,
+    li span {
+      font-family: var(--font-ui);
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--gray-6);
+      box-shadow: none;
+
+      &:hover {
+        background: var(--raised);
+        color: var(--ink);
+      }
+    }
+
+    li.active a {
+      background: var(--raised);
+      color: var(--ink);
+    }
+  }
+}
+
+/* ==========================================================================
+   Dark-mode mop-up for colors baked into theme partials we don't re-declare
+   ========================================================================== */
+
+@media (prefers-color-scheme: dark) {
+  hr { border-top-color: var(--line); }
+
+  /* notices: neutral raised surface, ink text */
+  .notice,
+  .notice--primary,
+  .notice--info,
+  .notice--warning,
+  .notice--success,
+  .notice--danger {
+    background: var(--raised);
+    color: var(--ink);
+
+    h4, code, a { color: var(--accent); }
+    code { background: var(--paper); }
+  }
+
+  /* feature rows / teasers hairlines */
+  .feature__wrapper { border-bottom-color: var(--line-soft); }
+
+  /* selection inside dark code panel stays warm */
+  .highlight ::selection { background: var(--gray-3); }
+}
