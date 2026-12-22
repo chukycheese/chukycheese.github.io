@@ -16,17 +16,19 @@ search: false
    #1F1F28, #D27E99, #FF5D62, the hero gradient) are deliberately NOT copied —
    the palette below is our own design.
 
-   FONTS (two webfont families, display=swap, preconnected in
-   _includes/head/custom.html):
+   FONTS (display=swap, preconnected in _includes/head/custom.html):
    - Atkinson Hyperlegible (400/700 + true italics) — body and headings. A
      low-vision-optimized humanist sans; keeps the long-form reading target
      comfortable in both themes.
-   - Iosevka (400/700, via jsdelivr fontsource CDN) — code, meta labels,
-     nav, buttons, table heads: the "wayfinding" voice, ssp.sh-style.
-   - Both fonts are Latin-only; Korean glyphs fall back to the system Korean
-     sans stack (Apple SD Gothic Neo / Malgun Gothic / Noto Sans KR) with
-     word-break: keep-all. Self-hosting remains a future option.
-   - Body copy 17px, line-height 1.7, capped at 68ch (66-72 range),
+   - Noto Sans KR (400/700, Google Fonts, unicode-range subsets) — the
+     explicit Korean pairing: the blog is Korean-first and Atkinson has no
+     Hangul, so Korean text renders in Noto Sans KR on every platform.
+   - Iosevka (400/700, via jsdelivr fontsource CDN — not on Google Fonts) —
+     code, meta labels, nav, buttons, table heads: the "wayfinding" voice,
+     ssp.sh-style.
+   - System Korean fallbacks (Apple SD Gothic Neo / Malgun Gothic) sit
+     behind Noto Sans KR; word-break: keep-all throughout.
+   - Body copy 17px, line-height 1.75, capped at 68ch (66-72 range),
      left-aligned; headings tracked -0.01..-0.015em.
 
    COLOR — self-designed (tokens in _sass/custom/_tokens.scss):
@@ -36,7 +38,10 @@ search: false
      survives grayscale (weight/size/space do the work).
    - Exactly one accent — terracotta/oxblood, light oklch(0.46 0.125 33),
      dark oklch(0.72 0.105 40) — used ONLY for links, selection and focus.
-     color-mix() for washes; no gradients outside accent washes.
+     Contrast verified against WCAG: accent 7.0:1 on light paper, 6.7:1 on
+     dark paper; ink 13.5/12.9:1; muted meta text AA-tuned per theme
+     (5.1:1 light, 5.35:1 dark). color-mix() for washes; no gradients
+     outside accent washes.
    - Code blocks keep a warm dark panel in both themes (--code-panel, heir
      of dirt's base00) so the rouge base16 syntax colors stay valid.
 
