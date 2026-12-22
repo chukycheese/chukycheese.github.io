@@ -11,6 +11,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  meta-descriptions:
+    name: Post meta descriptions (missing/blank/duplicate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Unit tests for the validator
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Check post meta descriptions
+        run: python3 scripts/check_meta_descriptions.py
+
   build-and-link-check:
     runs-on: ubuntu-latest
     steps:
