@@ -1,4 +1,24 @@
 <!-- start custom head snippets -->
+<!-- Editorial restyle: Atkinson Hyperlegible (body) + Noto Sans KR (Korean
+     pairing) + Iosevka (code/meta), display=swap -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5/700.css">
+<!-- Theme init: stored preference > prefers-color-scheme > dark default. Runs
+     before first paint to prevent flash; without JS the CSS :root dark
+     tokens apply safely. -->
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') {
+      t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8655245101401155"
      crossorigin="anonymous"></script>
 {% if jekyll.environment == 'production' and site.umami.website_id %}
@@ -10,5 +30,47 @@
 <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ '/assets/images/favicon-32x32.png' | relative_url }}">
 <link rel="apple-touch-icon" sizes="180x180" href="{{ '/assets/images/apple-touch-icon.png' | relative_url }}">
+
+<!-- Header theme toggle: injected into the masthead nav (layout files stay
+     untouched). Keeps localStorage in sync and re-themes the giscus iframe. -->
+<script defer>
+  (function () {
+    function syncGiscus(theme) {
+      var frame = document.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: theme === 'light' ? 'light' : 'dark' } } },
+        'https://giscus.app'
+      );
+    }
+    function current() {
+      return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    }
+    function toggle() {
+      var next = current() === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      syncGiscus(next);
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      var nav = document.querySelector('.greedy-nav');
+      if (!nav || document.getElementById('theme-toggle')) return;
+      var btn = document.createElement('button');
+      btn.id = 'theme-toggle';
+      btn.className = 'theme-toggle';
+      btn.type = 'button';
+      btn.setAttribute('aria-label', '색상 테마 전환');
+      btn.title = '색상 테마 전환';
+      btn.innerHTML =
+        '<svg class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"></circle><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"></path></svg>' +
+        '<svg class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M13.4 9.7A5.8 5.8 0 0 1 6.3 2.6a5.8 5.8 0 1 0 7.1 7.1Z"></path></svg>';
+      var anchor = nav.querySelector('.search__toggle') || nav.querySelector('.greedy-nav__toggle');
+      nav.insertBefore(btn, anchor || null);
+      btn.addEventListener('click', toggle);
+      // Align an already-mounted giscus iframe with the active theme.
+      window.addEventListener('load', function () { syncGiscus(current()); });
+    });
+  })();
+</script>
 
 <!-- end custom head snippets -->
