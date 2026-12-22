@@ -33,8 +33,5 @@ jobs:
           gem install html-proofer --version '~> 5.0'
           # --disable-external: check internal links/images only (also covers the
           #   site's own absolute https://chukycheese.github.io/... URLs)
-          # --no-enforce-https: skip scheme lint on external assets (Disqus
-          #   script, legacy http links) — out of scope
-          # --ignore-urls: known issues on current master, see PR description
-          htmlproofer ./_site --disable-external --no-enforce-https \
-            --ignore-urls "/tags/#notes,//chukycheese.disqus.com/count.js"
+          # --no-enforce-https: skip scheme lint on external assets — out of scope
+          htmlproofer ./_site --disable-external --no-enforce-https

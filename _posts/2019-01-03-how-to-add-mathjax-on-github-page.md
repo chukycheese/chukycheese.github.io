@@ -114,4 +114,4 @@ $$ r = h = \sqrt{\frac {1} {2}} = \sqrt{\frac {N} {N+1}} \sqrt{\frac {N+1} {2N}}
 하지만 작성한 블로그 글로 가면 MathJax 를 통해 공식이 제대로 표시되는 것을 확인할 수 있습니다.*
 
 **원문:**
-[Adding MathJax to a GitHub Pages Jekyll Blog](http://sgeos.github.io/github/jekyll/2016/08/21/adding_mathjax_to_a_jekyll_github_pages_blog.html)
+[Adding MathJax to a GitHub Pages Jekyll Blog](https://sgeos.github.io/github/jekyll/2016/08/21/adding_mathjax_to_a_jekyll_github_pages_blog.html)
