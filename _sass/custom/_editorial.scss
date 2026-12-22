@@ -1,18 +1,17 @@
 /* ==========================================================================
    Editorial restyle — typography, links, motion
    --------------------------------------------------------------------------
-   Newsreader (opsz) + Noto Serif KR carry headings and body; meta/labels sit
-   in the system sans stack, uppercase, tracked. Prose is left-aligned and
-   capped at --measure (66-72ch). Accent appears on links, selection and
-   focus only.
+   Atkinson Hyperlegible carries headings and body; Iosevka carries code and
+   meta/labels (uppercase, tracked). Prose is left-aligned and capped at
+   --measure (66-72ch). Accent appears on links, selection and focus only.
    ========================================================================== */
 
 body {
   background-color: var(--paper);
   color: var(--ink);
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: 1.0625rem;
-  line-height: 1.75;
+  line-height: var(--reading-line-height);
   word-break: keep-all; /* Korean: no mid-word line breaks */
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
@@ -22,19 +21,18 @@ body {
 /* --- headings ------------------------------------------------------------- */
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-serif);
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-weight: 700; /* Atkinson ships 400/700 only; 600 would synthesize */
   line-height: 1.2;
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
 h2, h3, h4 {
-  font-weight: 500;
   margin-top: var(--space-l);
 }
 
-h1 { letter-spacing: -0.022em; font-weight: 700; }
+h1 { letter-spacing: -0.015em; }
 
 .page__title {
   font-size: clamp(1.8rem, 4.5vw, 2.5rem);
@@ -44,7 +42,7 @@ h1 { letter-spacing: -0.022em; font-weight: 700; }
   a { color: var(--ink); }
 }
 
-.page__lead { font-family: var(--font-serif); font-size: 1.1875rem; }
+.page__lead { font-family: var(--font-body); font-size: 1.1875rem; }
 
 .page__content h2 {
   border-bottom: 0; /* drop the theme rule; space + weight carry hierarchy */
@@ -126,7 +124,7 @@ a:visited:not(.btn) { color: var(--accent); }
   border-radius: 2px;
 }
 
-/* --- meta: secondary sans, small caps ------------------------------------- */
+/* --- meta: Iosevka, small caps -------------------------------------------- */
 
 .page__meta,
 .page__meta-title,
@@ -137,10 +135,10 @@ a:visited:not(.btn) { color: var(--accent); }
 .page__date,
 .back-to-top,
 .results__found {
-  font-family: var(--font-ui);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.09em;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -179,10 +177,10 @@ blockquote {
   p:last-child { margin-bottom: 0; }
 
   cite {
-    font-family: var(--font-ui);
-    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
     font-style: normal;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     color: var(--muted);
   }
 }
@@ -220,8 +218,8 @@ tt, code, kbd, samp, pre { font-family: var(--font-mono); }
 /* --- figures ------------------------------------------------------------------ */
 
 figcaption {
-  font-family: var(--font-ui);
-  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   color: var(--muted);
 }
 

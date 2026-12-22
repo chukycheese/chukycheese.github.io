@@ -1,10 +1,10 @@
 /* ==========================================================================
    Editorial restyle — surfaces
    --------------------------------------------------------------------------
-   Masthead, tables, code, archive hairlines, search overlay, comments,
-   footer, sidebar, buttons. Every rule binds to tokens so the dark palette
-   in _tokens.scss carries it; the dark block at the bottom only mops up
-   colors baked into theme partials we do not re-declare.
+   Masthead (+ theme toggle), tables, code, archive hairlines, search
+   overlay, comments, footer, sidebar, buttons. Dark is the CSS default;
+   `html[data-theme="light"]` swaps every token, so all colors live in
+   _tokens.scss and nothing here depends on prefers-color-scheme.
    ========================================================================== */
 
 /* --- masthead --------------------------------------------------------------- */
@@ -20,7 +20,7 @@
 }
 
 .site-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: 1.1875rem;
   font-weight: 700;
   letter-spacing: -0.015em;
@@ -28,9 +28,9 @@
 }
 
 .site-subtitle {
-  font-family: var(--font-ui);
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -45,10 +45,54 @@
 .masthead__menu-item--lg a,
 .site-title { color: var(--ink); }
 
-.search__toggle {
-  color: var(--gray-5);
+.masthead__menu-item a {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
 
-  &:hover { color: var(--accent); background: transparent; }
+/* search entry stays clearly visible in the header */
+.search__toggle {
+  padding: 0.35em 0.55em;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  transition: color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: transparent;
+  }
+}
+
+/* theme toggle (button injected by head/custom.html) */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4em 0.55em;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* icon shows the theme you would switch to */
+  &__icon--moon { display: none; }
+}
+
+html[data-theme="light"] {
+  .theme-toggle__icon--sun { display: none; }
+  .theme-toggle__icon--moon { display: block; }
 }
 
 /* mobile dropdown panel baked to $background-color */
@@ -83,9 +127,9 @@
 }
 
 .archive__item-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: 1.1875rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.35;
   letter-spacing: -0.008em;
 }
@@ -108,11 +152,11 @@
 
   a {
     padding: 0.35em 0;
-    font-family: var(--font-ui);
+    font-family: var(--font-mono);
     font-size: 0.8125rem;
     border-bottom: 1px solid var(--line-soft);
 
-    strong { color: var(--ink); font-weight: 600; }
+    strong { color: var(--ink); font-weight: 700; }
     span { color: var(--muted); }
     &:hover strong { color: var(--accent); }
   }
@@ -131,9 +175,9 @@
 .taxonomy__title { color: var(--muted); }
 
 .page__taxonomy-item {
-  font-family: var(--font-ui);
+  font-family: var(--font-mono);
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 400;
   border: 1px solid var(--line);
   border-radius: 999px;
 
@@ -169,7 +213,7 @@
 /* --- tables: hairlines, uppercase heads ---------------------------------------- */
 
 table {
-  font-family: var(--font-ui);
+  font-family: var(--font-body);
   font-size: 0.8125rem;
   line-height: 1.55;
 }
@@ -180,8 +224,9 @@ thead {
 }
 
 th {
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--gray-5);
@@ -196,7 +241,7 @@ td {
 /* dataframe tables are styled inline in the layout; keep hover on-palette */
 .initial-content table.dataframe tr:hover { background: var(--accent-wash); }
 
-/* --- code: warm-tinted panel (dirt base16 tokens stay for syntax) ---------------- */
+/* --- code: warm dark panel both themes (rouge base16 colors stay valid) ---------- */
 
 div.highlighter-rouge,
 figure.highlight {
@@ -216,10 +261,18 @@ figure.highlight {
   border-right: 1px solid var(--gray-3);
 }
 
+kbd {
+  font-family: var(--font-mono);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+
 /* --- search overlay (lunr) -------------------------------------------------------- */
 
 .search-content {
-  background: var(--paper);
+  background: var(--sunken);
   border-top: 1px solid var(--line-soft);
   padding-top: var(--space-m);
   padding-bottom: var(--space-l);
@@ -231,7 +284,7 @@ figure.highlight {
     padding: 0 0 0.4em;
     border-bottom: 1px solid var(--line);
     border-radius: 0;
-    font-family: var(--font-serif);
+    font-family: var(--font-body);
     font-size: clamp(1.3rem, 3vw, 1.8rem);
     color: var(--ink);
     caret-color: var(--accent);
@@ -303,9 +356,9 @@ figure.highlight {
 }
 
 .sidebar .author__name {
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
 
   a { color: var(--ink); }
 }
@@ -318,7 +371,7 @@ figure.highlight {
   box-shadow: none;
   background: transparent;
 
-  li a .label { font-family: var(--font-ui); font-size: 0.8125rem; }
+  li a .label { font-family: var(--font-body); font-size: 0.8125rem; }
   .fas, .fab, .far { color: var(--gray-4); }
 }
 
@@ -329,14 +382,14 @@ figure.highlight {
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-l);
   box-shadow: none;
-  font-family: var(--font-ui);
+  font-family: var(--font-mono);
   color: var(--gray-6);
 
   .nav__title {
-    font-family: var(--font-ui);
+    font-family: var(--font-mono);
     font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.09em;
+    font-weight: 400;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--muted);
   }
@@ -348,9 +401,9 @@ figure.highlight {
 /* --- buttons: quiet outline ------------------------------------------------------------------- */
 
 .btn {
-  font-family: var(--font-ui);
+  font-family: var(--font-mono);
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.03em;
   padding: 0.5em 1.1em;
   background: transparent;
@@ -386,6 +439,7 @@ input[type="email"],
 input[type="url"],
 input[type="search"],
 textarea {
+  font-family: var(--font-body);
   background: var(--raised);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -399,11 +453,20 @@ textarea {
   }
 }
 
-/* --- notices keep tint but stay legible in dark ---------------------------------------------------- */
+/* --- notices: neutral raised surface in both themes --------------------------------------------- */
 
 .notice {
   border-radius: var(--radius);
   box-shadow: none;
+  background: var(--raised);
+  color: var(--ink);
+
+  h4 { color: var(--ink); font-weight: 700; }
+
+  code {
+    background: var(--paper);
+    color: var(--ink);
+  }
 }
 
 /* --- pagination ------------------------------------------------------------------------------------- */
@@ -414,7 +477,7 @@ textarea {
 
     li a,
     li span {
-      font-family: var(--font-ui);
+      font-family: var(--font-mono);
       background: transparent;
       border: 1px solid var(--line);
       border-radius: var(--radius);
@@ -434,30 +497,11 @@ textarea {
   }
 }
 
-/* ==========================================================================
-   Dark-mode mop-up for colors baked into theme partials we don't re-declare
-   ========================================================================== */
+/* --- mop-up for colors baked into theme partials we don't re-declare ----------------------------- */
 
-@media (prefers-color-scheme: dark) {
-  hr { border-top-color: var(--line); }
+hr { border-top-color: var(--line); }
 
-  /* notices: neutral raised surface, ink text */
-  .notice,
-  .notice--primary,
-  .notice--info,
-  .notice--warning,
-  .notice--success,
-  .notice--danger {
-    background: var(--raised);
-    color: var(--ink);
+.feature__wrapper { border-bottom-color: var(--line-soft); }
 
-    h4, code, a { color: var(--accent); }
-    code { background: var(--paper); }
-  }
-
-  /* feature rows / teasers hairlines */
-  .feature__wrapper { border-bottom-color: var(--line-soft); }
-
-  /* selection inside dark code panel stays warm */
-  .highlight ::selection { background: var(--gray-3); }
-}
+/* selection inside the dark code panel stays neutral */
+.highlight ::selection { background: var(--gray-3); }

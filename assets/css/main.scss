@@ -6,49 +6,59 @@ search: false
 @charset "utf-8";
 
 /* ============================================================================
-   Editorial restyle — design decisions (2026-12)
+   Editorial restyle — design decisions (2026-12, rev. 2 per ssp.sh reference)
    ----------------------------------------------------------------------------
-   Direction: quiet, editorial, typography-first. Reading comes first;
-   archive browsing and search second. No decoration.
+   Direction: quiet, editorial, reading-first. No decoration.
 
-   FONTS (Google Fonts, max 2 families, display=swap, preconnected in
+   REFERENCE SCOPE (ssp.sh, Simon Späti's Hugo blog — owner-designated):
+   ssp.sh is followed ONLY for (a) its type pairing and (b) its dark-default +
+   header-toggle structure and reading layout. Its COLOR VALUES (#181820,
+   #1F1F28, #D27E99, #FF5D62, the hero gradient) are deliberately NOT copied —
+   the palette below is our own design.
+
+   FONTS (two webfont families, display=swap, preconnected in
    _includes/head/custom.html):
-   - Newsreader (opsz 6..72 variable; 400/500/700 + italic 400) — Latin voice
-     for headings AND body. The optical-size axis gives display cuts for
-     headings and a text cut for body copy from one family; italics serve
-     blockquotes/captions. Chosen over Fraunces (too display-y for running
-     text) and Source Serif 4 (more corporate than editorial).
-   - Noto Serif KR (400/600) — the essays are written in Korean, so a Korean
-     serif is what readers actually see most; Newsreader has no Hangul.
-     Google Fonts serves it in unicode-range slices, so only needed subsets
-     download. Together: 2 families.
-   - Meta (dates, categories, masthead, labels) = system sans stack set in
-     small uppercase with 0.09em tracking — wayfinding, not voice, and keeps
-     families at two. Explicit fallbacks everywhere:
-     Newsreader, "Noto Serif KR", NanMyeongjo, Batang, Georgia, serif.
-   - Body copy: 17px, line-height 1.75, capped at 68ch (66-72 range),
-     left-aligned; headings tracked -0.01..-0.022em.
+   - Atkinson Hyperlegible (400/700 + true italics) — body and headings. A
+     low-vision-optimized humanist sans; keeps the long-form reading target
+     comfortable in both themes.
+   - Iosevka (400/700, via jsdelivr fontsource CDN) — code, meta labels,
+     nav, buttons, table heads: the "wayfinding" voice, ssp.sh-style.
+   - Both fonts are Latin-only; Korean glyphs fall back to the system Korean
+     sans stack (Apple SD Gothic Neo / Malgun Gothic / Noto Sans KR) with
+     word-break: keep-all. Self-hosting remains a future option.
+   - Body copy 17px, line-height 1.7, capped at 68ch (66-72 range),
+     left-aligned; headings tracked -0.01..-0.015em.
 
-   COLOR (oklch + color-mix, tokens in _sass/custom/_tokens.scss):
-   - Warm paper neutrals, single hue (~80 in oklch), no pure #000/#fff.
-     7-step warm gray lamp: --gray-1 (L 0.925) … --gray-6 (L 0.40) + --ink
-     (L 0.28); hierarchy survives grayscale (weight/size/space do the work).
-   - Accent (terracotta/oxblood, continuing dirt's #d35c5c + sand #e9dcbe
-     mood): light --accent oklch(0.46 0.125 33), hover oxblood
-     oklch(0.39 0.13 33); dark --accent oklch(0.72 0.105 40) (muted clay,
-     same warm hue). Accent is used ONLY for links, selection and focus.
-   - Dark palette: prefers-color-scheme only, no JS toggle; same warm hue,
-     inverted lamp, code panel deepens. giscus already follows the OS
-     (preferred_color_scheme).
+   COLOR — self-designed (tokens in _sass/custom/_tokens.scss):
+   - Grayscale hierarchy first: surfaces (--paper / --raised / --sunken) and
+     a 7-step warm gray lamp (--gray-1 … --gray-6 + --ink), all on ONE oklch
+     hue (~70-85). No pure #000/#fff — every step is tinted; hierarchy
+     survives grayscale (weight/size/space do the work).
+   - Exactly one accent — terracotta/oxblood, light oklch(0.46 0.125 33),
+     dark oklch(0.72 0.105 40) — used ONLY for links, selection and focus.
+     color-mix() for washes; no gradients outside accent washes.
+   - Code blocks keep a warm dark panel in both themes (--code-panel, heir
+     of dirt's base00) so the rouge base16 syntax colors stay valid.
 
-   SURFACES: masthead, post meta, blockquotes, code (warm tint), tables,
-   footnotes, archive year groups + hairlines, search overlay, giscus area,
-   footer, buttons. Spacing via clamp() tokens (--space-*), group gaps
-   exceed in-group gaps. Same-size card rows are broken up (related posts
-   render as quiet text rows).
+   THEME MODEL (ssp.sh-style structure):
+   - DARK is the default: `:root` carries the dark tokens; the light theme is
+     `html[data-theme="light"]`. The inline script in head/custom.html sets
+     the attribute before first paint: stored localStorage("theme") >
+     prefers-color-scheme > dark. No JS = dark, safely. Header toggle button
+     is injected into the masthead nav (layout files untouched), persists to
+     localStorage, and re-themes the giscus iframe via postMessage.
+   - Compile-time skin overrides stay sRGB hex because the theme's YIQ mixin
+     needs legacy colors; all runtime surfaces bind to the CSS custom
+     properties above.
 
-   MOTION: color/opacity only; theme intro fades disabled; everything
-   collapses under prefers-reduced-motion.
+   SURFACES: masthead, post meta, blockquotes, code, tables, footnotes,
+   archive year groups + hairlines, search overlay, giscus area, footer,
+   buttons. Spacing via clamp() tokens (--space-*), group gaps exceed
+   in-group gaps; related posts render as quiet rows, not repeated cards.
+   Search entry keeps a visible bordered control in the header.
+
+   MOTION: color/opacity transitions only; theme intro fades disabled;
+   everything collapses under prefers-reduced-motion.
 
    SCOPE: assets/css/main.scss, _sass/custom/*, _includes/head/custom.html
    only — no layouts/front-matter changes; lunr search, giscus and CI are
