@@ -28,7 +28,7 @@ jobs:
         run: python3 scripts/check_meta_descriptions.py
 
   astro-smoke:
-    name: Astro skeleton smoke (check + build)
+    name: Astro stage 2 smoke (check + build + URL parity)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -50,6 +50,9 @@ jobs:
 
       - name: astro build
         run: npm run build
+
+      - name: URL parity check (inventory vs dist/)
+        run: npm run check:urls
 
   build-and-link-check:
     runs-on: ubuntu-latest

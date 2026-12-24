@@ -1,0 +1,23 @@
+---
+// /notes/ index (issue #13, stage 2/5). Mirrors Jekyll's `_pages/notes.md`
+// which lists the `notes` collection (newest first).
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, noteUrl, sortEntriesByDateDesc } from '../../lib/urls';
+
+const notes = sortEntriesByDateDesc(await getCollection('notes'));
+---
+
+<BaseLayout title="Notes">
+  <h1>Notes</h1>
+  <ul>
+    {
+      notes.map((note) => (
+        <li>
+          <a href={noteUrl(note)}>{note.data.title}</a>{' '}
+          <time datetime={formatDate(note.data.date)}>{formatDate(note.data.date)}</time>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>
