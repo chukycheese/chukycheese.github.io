@@ -789,15 +789,334 @@ html[data-theme="dark"] .theme-toggle__icon--moon {
 }
 
 /* ==========================================================================
-   Search stub (stage 4 will replace this page)
+   Digital Garden: maturity badges, wikilinks, backlinks, controls, search
    ========================================================================== */
 
-.search-placeholder {
+/* --- maturity stage badges ------------------------------------------------ */
+
+.stage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.1em 0.48em;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  vertical-align: baseline;
+}
+
+.stage-badge__icon {
+  flex-shrink: 0;
+}
+
+.stage-badge--seedling {
+  color: oklch(0.41 0.085 145);
+  border-color: oklch(0.79 0.055 145);
+  background: oklch(0.95 0.018 145);
+}
+
+.stage-badge--budding {
+  color: oklch(0.44 0.095 88);
+  border-color: oklch(0.80 0.06 88);
+  background: oklch(0.95 0.02 88);
+}
+
+.stage-badge--evergreen {
+  color: oklch(0.36 0.09 162);
+  border-color: oklch(0.75 0.06 162);
+  background: oklch(0.94 0.022 162);
+}
+
+html[data-theme="dark"] .stage-badge--seedling {
+  color: oklch(0.77 0.085 145);
+  border-color: oklch(0.40 0.055 145);
+  background: oklch(0.27 0.022 145);
+}
+
+html[data-theme="dark"] .stage-badge--budding {
+  color: oklch(0.79 0.09 88);
+  border-color: oklch(0.42 0.06 88);
+  background: oklch(0.28 0.024 88);
+}
+
+html[data-theme="dark"] .stage-badge--evergreen {
+  color: oklch(0.76 0.09 162);
+  border-color: oklch(0.39 0.06 162);
+  background: oklch(0.26 0.025 162);
+}
+
+.kind-pill {
+  display: inline-block;
+  padding: 0.08em 0.42em;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gray-6);
+}
+
+/* --- wikilinks & article tags -------------------------------------------- */
+
+.prose a.wikilink {
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+}
+
+.wikilink--unresolved {
+  color: var(--muted);
+  border-bottom: 1px dashed var(--gray-3);
+}
+
+.page-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 0.85em;
   margin: var(--space-m) 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.tag-link {
+  color: var(--muted);
+}
+
+.tag-link:hover {
+  color: var(--accent);
+}
+
+/* --- backlinks & related connections ------------------------------------- */
+
+.garden-connections {
+  margin-top: var(--space-l);
+  padding-top: var(--space-m);
+  border-top: 1px solid var(--line);
+}
+
+.garden-connections__group + .garden-connections__group {
+  margin-top: var(--space-l);
+}
+
+.garden-connections .archive-subtitle {
+  margin-top: 0;
+}
+
+.garden-links-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.garden-links-list__item {
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.garden-links-list__item:last-child {
+  border-bottom: 0;
+}
+
+.garden-links-list__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.garden-links-list__title {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.garden-links-list__title:hover {
+  color: var(--accent);
+}
+
+.garden-links-list__meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45em;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.garden-links-list__snippet,
+.garden-links-list__topics {
+  margin: 0.25em 0 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--gray-5);
+}
+
+/* --- garden filter & sort controls --------------------------------------- */
+
+.garden-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-s);
+  margin: 0 0 var(--space-m);
+}
+
+.garden-controls__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 36px;
+  padding: 0.3em 0.75em;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+  color: var(--gray-6);
+  cursor: pointer;
+}
+
+.filter-chip:hover {
+  border-color: var(--gray-3);
+  color: var(--ink);
+  background: var(--raised);
+}
+
+.filter-chip.is-active {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.filter-chip__count,
+.taxonomy-count {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.garden-empty {
+  margin: var(--space-m) 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* --- static search (/search/) -------------------------------------------- */
+
+.search-panel {
+  display: block;
+  margin: 0 0 var(--space-m);
   padding: var(--space-s) var(--space-m);
   background: var(--sunken);
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-l);
-  color: var(--gray-5);
-  font-size: 0.9375rem;
+}
+
+.search-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.search-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.search-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.search-input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  font: inherit;
+  font-size: max(1rem, 1em);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.search-input::placeholder {
+  color: var(--gray-4);
+}
+
+.search-submit,
+.search-clear {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.search-submit {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: var(--paper);
+}
+
+.search-submit:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.search-clear {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--gray-6);
+}
+
+.search-clear:hover {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.search-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.search-filters {
+  margin: var(--space-xs) 0 0;
+}
+
+.search-status {
+  margin: 0 0 var(--space-s);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.search-hit {
+  background: var(--accent-wash);
+  color: var(--ink);
+  padding: 0 0.12em;
+  border-radius: 2px;
 }

@@ -15,13 +15,16 @@ export function readingMinutes(body: string, wordsPerMinute = 150): number {
 }
 
 /** Strips common markdown so a body block can serve as a plain excerpt. */
-function stripMarkdown(block: string): string {
+export function stripMarkdown(block: string): string {
   return block
     // fenced code blocks, indented code, images: no usable excerpt text
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/~~~[\s\S]*?~~~/g, ' ')
     .replace(/^\s{4,}\S.*$/gm, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    // wikilinks collapse to explicit label or target
+    .replace(/\[\[([^[\]\n|]+)\|([^[\]\n]+)\]\]/g, '$2')
+    .replace(/\[\[([^[\]\n]+)\]\]/g, '$1')
     // links keep their text, reference links collapse to text/label
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]*)\]\[[^\]]*\]/g, '$1')
@@ -35,6 +38,33 @@ function stripMarkdown(block: string): string {
     // html tags and html comments
     .replace(/<[^>]+>/g, ' ')
     .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Plain-text extractor for the build-time search index: keeps code identifiers
+ * inside fenced blocks while removing markdown/HTML/Liquid syntax noise.
+ */
+export function stripMarkdownForSearch(body: string): string {
+  return body
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/\{%[\s\S]*?%\}/g, ' ')
+    .replace(/\{\{[\s\S]*?\}\}/g, ' ')
+    .replace(/```[^\n]*\n([\s\S]*?)```/g, ' $1 ')
+    .replace(/~~~[^\n]*\n([\s\S]*?)~~~/g, ' $1 ')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, ' $1 ')
+    .replace(/\[\[([^[\]\n|]+)\|([^[\]\n]+)\]\]/g, ' $2 ')
+    .replace(/\[\[([^[\]\n]+)\]\]/g, ' $1 ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, ' $1 ')
+    .replace(/\[([^\]]*)\]\[[^\]]*\]/g, ' $1 ')
+    .replace(/^\s*\[[^\]]+\]:\s+\S+.*$/gm, ' ')
+    .replace(/^\s{0,3}#{1,6}\s+/gm, ' ')
+    .replace(/^\s{0,3}>\s?/gm, ' ')
+    .replace(/(\*\*|__)(.*?)\1/g, '$2')
+    .replace(/(\*|_)(.*?)\1/g, '$2')
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }

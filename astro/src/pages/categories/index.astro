@@ -1,8 +1,7 @@
 ---
-// /categories/ archive (issue #13, stage 2/5; UI stage 3). Mirrors the
-// Jekyll category archive: one page, one anchored section per category.
-// Anchor ids are slugified+downcased like `_layouts/categories.html` so
-// links such as /categories/#statistics keep working across the cutover.
+// /categories/ archive (issue #13, stages 2–4).
+// Mirrors `_layouts/categories.html`: anchored sections ordered by count descending,
+// category counts, and Digital Garden sort toggle (Newest / Recently updated).
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EntryList from '../../components/EntryList.astro';
@@ -17,22 +16,78 @@ for (const post of posts) {
     grouped.get(category)!.push(post);
   }
 }
-const categories = [...grouped.keys()].sort((a, b) => a.localeCompare(b));
+
+const categories = [...grouped.keys()].sort((a, b) => {
+  const diff = grouped.get(b)!.length - grouped.get(a)!.length;
+  return diff !== 0 ? diff : a.localeCompare(b);
+});
 ---
 
 <BaseLayout title="Posts by Category">
   <h1 class="page-title">Categories</h1>
+
+  <div class="garden-controls" data-categories-controls>
+    <div class="garden-controls__group" role="group" aria-label="정렬 기준">
+      <button type="button" class="filter-chip is-active" data-sort-by="date" aria-pressed="true">
+        Newest
+      </button>
+      <button type="button" class="filter-chip" data-sort-by="updated" aria-pressed="false">
+        Recently updated
+      </button>
+    </div>
+  </div>
+
   <ul class="taxonomy-index">
-    {categories.map((category) => <li><a href={`#${slugify(category)}`}>{category}</a></li>)}
+    {
+      categories.map((category) => (
+        <li>
+          <a href={`#${slugify(category)}`}>
+            {category} <span class="taxonomy-count">({grouped.get(category)!.length})</span>
+          </a>
+        </li>
+      ))
+    }
   </ul>
+
   {
     categories.map((category) => (
-      <section id={slugify(category)} class="taxonomy-section">
+      <section id={slugify(category)} class="taxonomy-section" data-category-section>
         <h2 class="archive-subtitle">
-          <a href={`#${slugify(category)}`}>{category}</a>
+          <a href={`#${slugify(category)}`}>
+            {category} <span class="taxonomy-count">({grouped.get(category)!.length})</span>
+          </a>
         </h2>
         <EntryList entries={grouped.get(category)!} kind="post" />
       </section>
     ))
   }
 </BaseLayout>
+
+<script>
+  const controls = document.querySelector('[data-categories-controls]');
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-category-section]')];
+
+  if (controls && sections.length > 0) {
+    controls.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest('button');
+      if (!button) return;
+      const sortBy = button.dataset.sortBy;
+      if (!sortBy) return;
+
+      for (const btn of controls.querySelectorAll<HTMLButtonElement>('[data-sort-by]')) {
+        const selected = btn === button;
+        btn.classList.toggle('is-active', selected);
+        btn.setAttribute('aria-pressed', String(selected));
+      }
+
+      const key = sortBy === 'updated' ? 'updated' : 'date';
+      for (const section of sections) {
+        const list = section.querySelector<HTMLUListElement>('.entries-list');
+        if (!list) continue;
+        const items = [...list.querySelectorAll<HTMLLIElement>('.entries-list__item')];
+        items.sort((a, b) => (b.dataset[key] ?? '').localeCompare(a.dataset[key] ?? ''));
+        for (const item of items) list.appendChild(item);
+      }
+    });
+  }
+</script>

@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test": "node scripts/run-tests.mjs",
     "check:urls": "node scripts/check-url-parity.mjs",
     "verify": "npm run check && npm run build && npm run check:urls",
     "astro": "astro"

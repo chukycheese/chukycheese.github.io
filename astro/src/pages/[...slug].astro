@@ -1,17 +1,18 @@
 ---
-// Catch-all route reproducing Jekyll's dynamic URLs (issue #13, stage 2/5):
+// Catch-all route reproducing Jekyll's dynamic URLs (issue #13, stages 2–4):
 //   posts: /:categories/:title/   (category segment collapses when absent)
 //   notes: /notes/:path/
 //   pagination: /page2/ .. /pageN/
-// Static routes (/, /notes/, /categories/, /tags/, /404.html) take priority
-// over this file automatically; every dynamic path is generated explicitly.
-// Stage 3 adds the editorial layout: centered reading column, mono meta
-// lines, prose styling.
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EntryList from '../components/EntryList.astro';
+import StageBadge from '../components/StageBadge.astro';
+import GardenConnections from '../components/GardenConnections.astro';
+import { getGardenConnections } from '../lib/garden-data';
 import {
+  entryTags,
   formatDate,
+  formatUpdatedDate,
   noteUrl,
   postCategories,
   postUrl,
@@ -65,13 +66,24 @@ const nextHref =
     ? pageUrl(props.page + 1)
     : '';
 
+const currentUrl = props.post
+  ? postUrl(props.post)
+  : props.note
+    ? noteUrl(props.note)
+    : null;
+const connections = currentUrl ? await getGardenConnections() : null;
+const backlinks = currentUrl && connections ? (connections.backlinksByUrl.get(currentUrl) ?? []) : [];
+const related = currentUrl && connections ? (connections.relatedByUrl.get(currentUrl) ?? []) : [];
+
 const postDate = formatDate(props.post?.data.date);
+const postUpdated = props.post ? formatUpdatedDate(props.post) : undefined;
 const postMinutes = props.post ? readingMinutes(props.post.body ?? '') : 0;
 const postCategoriesList = props.post ? postCategories(props.post) : [];
+const postTags = props.post ? entryTags(props.post) : [];
+
 const noteDate = formatDate(props.note?.data.date);
-const noteTags = props.note
-  ? [...new Set([...(props.note.data.tag ?? []), ...(props.note.data.tags ?? [])])]
-  : [];
+const noteUpdated = props.note ? formatUpdatedDate(props.note) : undefined;
+const noteTags = props.note ? entryTags(props.note) : [];
 ---
 
 <BaseLayout
@@ -89,8 +101,22 @@ const noteTags = props.note
           <h1 class="page-title">{props.post.data.title}</h1>
           <p class="page-meta">
             <time datetime={postDate}>{postDate}</time>
+            {postUpdated && (
+              <>
+                <span class="page-meta__sep" aria-hidden="true">·</span>
+                <span>
+                  Updated <time datetime={postUpdated}>{postUpdated}</time>
+                </span>
+              </>
+            )}
             <span class="page-meta__sep" aria-hidden="true">·</span>
             <span>{postMinutes} min read</span>
+            {props.post.data.stage && (
+              <>
+                <span class="page-meta__sep" aria-hidden="true">·</span>
+                <StageBadge stage={props.post.data.stage} />
+              </>
+            )}
             {postCategoriesList.length > 0 && (
               <>
                 <span class="page-meta__sep" aria-hidden="true">·</span>
@@ -107,6 +133,16 @@ const noteTags = props.note
         <div class="prose">
           <renderedPost.Content />
         </div>
+        {postTags.length > 0 && (
+          <p class="page-tags" aria-label="태그">
+            {postTags.map((tag) => (
+              <a class="tag-link" href={`/tags/#${slugify(tag)}`}>
+                #{tag}
+              </a>
+            ))}
+          </p>
+        )}
+        <GardenConnections backlinks={backlinks} related={related} />
         <a class="back-link" href="/">← All posts</a>
       </article>
     ) : renderedNote && props.note ? (
@@ -115,10 +151,29 @@ const noteTags = props.note
           <h1 class="page-title">{props.note.data.title}</h1>
           <p class="page-meta">
             <time datetime={noteDate}>{noteDate}</time>
+            {noteUpdated && (
+              <>
+                <span class="page-meta__sep" aria-hidden="true">·</span>
+                <span>
+                  Updated <time datetime={noteUpdated}>{noteUpdated}</time>
+                </span>
+              </>
+            )}
+            {props.note.data.stage && (
+              <>
+                <span class="page-meta__sep" aria-hidden="true">·</span>
+                <StageBadge stage={props.note.data.stage} />
+              </>
+            )}
             {noteTags.length > 0 && (
               <>
                 <span class="page-meta__sep" aria-hidden="true">·</span>
-                <span>{noteTags.join(', ')}</span>
+                {noteTags.map((tag, index) => (
+                  <>
+                    {index > 0 && ', '}
+                    <a href={`/tags/#${slugify(tag)}`}>#{tag}</a>
+                  </>
+                ))}
               </>
             )}
           </p>
@@ -126,6 +181,7 @@ const noteTags = props.note
         <div class="prose">
           <renderedNote.Content />
         </div>
+        <GardenConnections backlinks={backlinks} related={related} />
         <a class="back-link" href="/notes/">← All notes</a>
       </article>
     ) : (

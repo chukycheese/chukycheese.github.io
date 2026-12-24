@@ -1,0 +1,46 @@
+---
+// Understated Digital Garden maturity stage badge (seedling / budding / evergreen).
+// Rendered only when `stage` is explicitly set in front matter.
+import type { GardenStage } from '../lib/urls';
+
+interface Props {
+  stage?: GardenStage;
+}
+
+const { stage } = Astro.props;
+
+const LABELS: Record<GardenStage, string> = {
+  seedling: 'Seedling',
+  budding: 'Budding',
+  evergreen: 'Evergreen',
+};
+---
+
+{
+  stage && (
+    <span class={`stage-badge stage-badge--${stage}`}>
+      {stage === 'seedling' && (
+        <svg class="stage-badge__icon" aria-hidden="true" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 14V7" />
+          <path d="M8 8C8 5.2 10.2 3.2 13 3.5C13 6.3 10.8 8.3 8 8Z" />
+          <path d="M8 10C8 7.7 6.2 6 3.5 6.2C3.5 8.5 5.3 10.2 8 10Z" />
+        </svg>
+      )}
+      {stage === 'budding' && (
+        <svg class="stage-badge__icon" aria-hidden="true" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 14V5" />
+          <path d="M8 5C8 3 9.8 1.8 12 2C12 4.2 10.2 5.4 8 5Z" />
+          <path d="M8 9.5C8 7 5.8 5.2 3 5.5C3 8 5.2 9.8 8 9.5Z" />
+          <path d="M8 11.5C9.8 11.5 11.5 10.2 12.2 8.5" />
+        </svg>
+      )}
+      {stage === 'evergreen' && (
+        <svg class="stage-badge__icon" aria-hidden="true" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 14V11.5" />
+          <path d="M8 2L3.5 7.5H6L4 11.5H12L10 7.5H12.5L8 2Z" />
+        </svg>
+      )}
+      <span>{LABELS[stage]}</span>
+    </span>
+  )
+}

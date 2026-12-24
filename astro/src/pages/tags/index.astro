@@ -1,39 +1,166 @@
 ---
-// /tags/ archive (issue #13, stage 2/5; UI stage 3). Mirrors the Jekyll tag
-// archive: one page, one anchored section per tag, posts only (Jekyll builds
-// site.tags from site.posts; collection documents don't contribute). Jekyll
-// merges the singular `tag` field with `tags`, so we do too. Anchor ids are
-// slugified+downcased like `_layouts/tags.html` (e.g. /tags/#notes).
+// /tags/ archive (issue #13, stages 2–4).
+// Mirrors `_layouts/tags.html`: collects tags from BOTH `posts` and `notes`
+// (so `/tags/#notes` resolves directly!), orders tags by entry count descending,
+// displays tag counts, and provides Digital Garden kind filtering & sorting.
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EntryList from '../../components/EntryList.astro';
-import { sortEntriesByDateDesc, type PostEntry } from '../../lib/urls';
+import type { AnyGardenEntry } from '../../lib/garden-data';
+import { entryTags, toDate } from '../../lib/urls';
 import { slugify } from '../../lib/text';
 
-const posts = sortEntriesByDateDesc(await getCollection('posts'));
-const grouped = new Map<string, PostEntry[]>();
-for (const post of posts) {
-  for (const tag of [...new Set([...(post.data.tag ?? []), ...(post.data.tags ?? [])])]) {
+const posts = await getCollection('posts');
+const notes = await getCollection('notes');
+
+const allEntries: AnyGardenEntry[] = [
+  ...posts.map((entry): AnyGardenEntry => ({ kind: 'post', entry })),
+  ...notes.map((entry): AnyGardenEntry => ({ kind: 'note', entry })),
+].sort((a, b) => {
+  const byDate = toDate(b.entry.data.date).getTime() - toDate(a.entry.data.date).getTime();
+  return byDate !== 0 ? byDate : a.entry.id.localeCompare(b.entry.id);
+});
+
+const grouped = new Map<string, AnyGardenEntry[]>();
+for (const item of allEntries) {
+  for (const tag of entryTags(item.entry)) {
     if (!grouped.has(tag)) grouped.set(tag, []);
-    grouped.get(tag)!.push(post);
+    grouped.get(tag)!.push(item);
   }
 }
-const tags = [...grouped.keys()].sort((a, b) => a.localeCompare(b));
+
+const tags = [...grouped.keys()].sort((a, b) => {
+  const diff = grouped.get(b)!.length - grouped.get(a)!.length;
+  return diff !== 0 ? diff : a.localeCompare(b);
+});
 ---
 
-<BaseLayout title="Posts by Tag">
+<BaseLayout title="Posts & Notes by Tag">
   <h1 class="page-title">Tags</h1>
+
+  <div class="garden-controls" data-tags-controls>
+    <div class="garden-controls__group" role="group" aria-label="컬렉션 필터">
+      <button type="button" class="filter-chip is-active" data-kind-filter="all" aria-pressed="true">
+        All
+      </button>
+      <button type="button" class="filter-chip" data-kind-filter="post" aria-pressed="false">
+        Posts
+      </button>
+      <button type="button" class="filter-chip" data-kind-filter="note" aria-pressed="false">
+        Notes
+      </button>
+    </div>
+
+    <div class="garden-controls__group" role="group" aria-label="정렬 기준">
+      <button type="button" class="filter-chip is-active" data-sort-by="date" aria-pressed="true">
+        Newest
+      </button>
+      <button type="button" class="filter-chip" data-sort-by="updated" aria-pressed="false">
+        Recently updated
+      </button>
+    </div>
+  </div>
+
   <ul class="taxonomy-index">
-    {tags.map((tag) => <li><a href={`#${slugify(tag)}`}>{tag}</a></li>)}
+    {
+      tags.map((tag) => {
+        const items = grouped.get(tag)!;
+        const postCount = items.filter((i) => i.kind === 'post').length;
+        const noteCount = items.filter((i) => i.kind === 'note').length;
+        return (
+          <li data-tag-index-item data-post-count={postCount} data-note-count={noteCount}>
+            <a href={`#${slugify(tag)}`}>
+              {tag} <span class="taxonomy-count">({items.length})</span>
+            </a>
+          </li>
+        );
+      })
+    }
   </ul>
+
   {
     tags.map((tag) => (
-      <section id={slugify(tag)} class="taxonomy-section">
+      <section id={slugify(tag)} class="taxonomy-section" data-tag-section>
         <h2 class="archive-subtitle">
-          <a href={`#${slugify(tag)}`}>{tag}</a>
+          <a href={`#${slugify(tag)}`}>
+            {tag} <span class="taxonomy-count">({grouped.get(tag)!.length})</span>
+          </a>
         </h2>
-        <EntryList entries={grouped.get(tag)!} kind="post" />
+        <EntryList items={grouped.get(tag)!} showKind={true} showExcerpt={true} />
       </section>
     ))
   }
 </BaseLayout>
+
+<script>
+  const controls = document.querySelector('[data-tags-controls]');
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-tag-section]')];
+  const indexItems = [...document.querySelectorAll<HTMLLIElement>('[data-tag-index-item]')];
+
+  if (controls && sections.length > 0) {
+    let activeKind = 'all';
+    let activeSort = 'date';
+
+    const update = () => {
+      for (const section of sections) {
+        const list = section.querySelector<HTMLUListElement>('.entries-list');
+        if (!list) continue;
+        const items = [...list.querySelectorAll<HTMLLIElement>('.entries-list__item')];
+
+        items.sort((a, b) => {
+          const key = activeSort === 'updated' ? 'updated' : 'date';
+          return (b.dataset[key] ?? '').localeCompare(a.dataset[key] ?? '');
+        });
+
+        let visibleCount = 0;
+        for (const item of items) {
+          const matches = activeKind === 'all' || item.dataset.kind === activeKind;
+          item.hidden = !matches;
+          if (matches) visibleCount += 1;
+          list.appendChild(item);
+        }
+
+        section.hidden = visibleCount === 0;
+        const countEl = section.querySelector('.archive-subtitle .taxonomy-count');
+        if (countEl) countEl.textContent = `(${visibleCount})`;
+      }
+
+      for (const li of indexItems) {
+        const posts = Number(li.dataset.postCount ?? 0);
+        const notes = Number(li.dataset.noteCount ?? 0);
+        const count =
+          activeKind === 'post' ? posts : activeKind === 'note' ? notes : posts + notes;
+        li.hidden = count === 0;
+        const countEl = li.querySelector('.taxonomy-count');
+        if (countEl) countEl.textContent = `(${count})`;
+      }
+    };
+
+    controls.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest('button');
+      if (!button) return;
+
+      const kind = button.dataset.kindFilter;
+      if (kind) {
+        activeKind = kind;
+        for (const btn of controls.querySelectorAll<HTMLButtonElement>('[data-kind-filter]')) {
+          const selected = btn === button;
+          btn.classList.toggle('is-active', selected);
+          btn.setAttribute('aria-pressed', String(selected));
+        }
+        update();
+      }
+
+      const sortBy = button.dataset.sortBy;
+      if (sortBy) {
+        activeSort = sortBy;
+        for (const btn of controls.querySelectorAll<HTMLButtonElement>('[data-sort-by]')) {
+          const selected = btn === button;
+          btn.classList.toggle('is-active', selected);
+          btn.setAttribute('aria-pressed', String(selected));
+        }
+        update();
+      }
+    });
+  }
+</script>

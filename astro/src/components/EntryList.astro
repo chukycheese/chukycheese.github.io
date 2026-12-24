@@ -1,56 +1,129 @@
 ---
-// Clean cardless entry rows for lists and archives (issue #13, stage 3/5):
-// title, mono meta line (date · reading time · taxonomy), subtle hairline
-// dividers, quiet excerpt. Reading time mirrors Jekyll (`words_per_minute:
-// 150` over the raw body).
-import type { NoteEntry, PostEntry } from '../lib/urls';
-import { formatDate, noteUrl, postCategories, postUrl } from '../lib/urls';
+// Clean cardless entry rows for lists and archives (issue #13, stages 3 & 4):
+// title, mono meta line (kind · date · updated · stage · reading time · taxonomy),
+// subtle hairline dividers, quiet excerpt.
+import StageBadge from './StageBadge.astro';
+import type { AnyGardenEntry } from '../lib/garden-data';
+import {
+  entryTags,
+  formatDate,
+  formatUpdatedDate,
+  noteUrl,
+  postCategories,
+  postUrl,
+  type GardenStage,
+  type NoteEntry,
+  type PostEntry,
+} from '../lib/urls';
 import { excerptFrom, readingMinutes, slugify } from '../lib/text';
 
 interface Props {
-  entries: PostEntry[] | NoteEntry[];
+  entries?: PostEntry[] | NoteEntry[];
+  items?: AnyGardenEntry[];
   kind?: 'post' | 'note';
   showReadingTime?: boolean;
   showExcerpt?: boolean;
+  showKind?: boolean;
+  showTags?: boolean;
+  listClass?: string;
 }
 
-const { entries, kind = 'post', showReadingTime = true, showExcerpt = true } = Astro.props;
+const {
+  entries = [],
+  items,
+  kind = 'post',
+  showReadingTime = true,
+  showExcerpt = true,
+  showKind = false,
+  showTags = false,
+  listClass = '',
+} = Astro.props;
 
 interface Row {
+  kind: 'post' | 'note';
   url: string;
   title: string;
   date: string;
+  updated?: string;
+  activityDate: string;
+  stage?: GardenStage;
   minutes: number;
   categories: string[];
   tags: string[];
   excerpt: string;
 }
 
-const rows: Row[] = entries.map((entry: PostEntry | NoteEntry) => {
-  const isPost = kind === 'post';
-  const post = entry as PostEntry;
+const normalizedItems: AnyGardenEntry[] =
+  items ??
+  entries.map((entry: PostEntry | NoteEntry): AnyGardenEntry =>
+    kind === 'post'
+      ? { kind: 'post', entry: entry as PostEntry }
+      : { kind: 'note', entry: entry as NoteEntry }
+  );
+
+const rows: Row[] = normalizedItems.map((item) => {
+  const isPost = item.kind === 'post';
+  const entry = item.entry;
+  const date = formatDate(entry.data.date);
+  const updated = formatUpdatedDate(entry);
   return {
-    url: isPost ? postUrl(post) : noteUrl(entry as NoteEntry),
+    kind: item.kind,
+    url: isPost ? postUrl(entry as PostEntry) : noteUrl(entry as NoteEntry),
     title: entry.data.title,
-    date: formatDate(entry.data.date),
+    date,
+    updated,
+    activityDate: updated ?? date,
+    stage: entry.data.stage,
     minutes: readingMinutes(entry.body ?? ''),
-    categories: isPost ? postCategories(post) : [],
-    tags: isPost ? [] : [...(entry.data.tag ?? []), ...(entry.data.tags ?? [])],
+    categories: isPost ? postCategories(entry as PostEntry) : [],
+    tags: entryTags(entry),
     excerpt: showExcerpt ? excerptFrom(entry.body ?? '') : '',
   };
 });
 ---
 
-<ul class="entries-list">
+<ul class:list={['entries-list', listClass]}>
   {
     rows.map((row) => (
-      <li class="entries-list__item">
+      <li
+        class="entries-list__item"
+        data-kind={row.kind}
+        data-stage={row.stage ?? ''}
+        data-date={row.date}
+        data-updated={row.activityDate}
+      >
         <h2 class="entry-title">
           <a href={row.url}>{row.title}</a>
         </h2>
         <p class="entry-meta">
+          {showKind && (
+            <>
+              <span class="kind-pill">{row.kind === 'note' ? 'Note' : 'Post'}</span>
+              <span class="entry-meta__sep" aria-hidden="true">
+                ·
+              </span>
+            </>
+          )}
           <time datetime={row.date}>{row.date}</time>
-          {showReadingTime && (
+          {row.updated && (
+            <>
+              <span class="entry-meta__sep" aria-hidden="true">
+                ·
+              </span>
+              <span>
+                Updated <time datetime={row.updated}>{row.updated}</time>
+              </span>
+            </>
+          )}
+          {row.stage && (
+            <>
+              <span class="entry-meta__sep" aria-hidden="true">
+                ·
+              </span>
+              <StageBadge stage={row.stage} />
+            </>
+          )}
+          {showReadingTime && row.kind === 'post' && (
             <>
               <span class="entry-meta__sep" aria-hidden="true">
                 ·
@@ -71,12 +144,17 @@ const rows: Row[] = entries.map((entry: PostEntry | NoteEntry) => {
               ))}
             </>
           )}
-          {row.tags.length > 0 && (
+          {(row.kind === 'note' || showTags) && row.tags.length > 0 && (
             <>
               <span class="entry-meta__sep" aria-hidden="true">
                 ·
               </span>
-              <span>{row.tags.join(', ')}</span>
+              {row.tags.map((tag, index) => (
+                <>
+                  {index > 0 && ', '}
+                  <a href={`/tags/#${slugify(tag)}`}>#{tag}</a>
+                </>
+              ))}
             </>
           )}
         </p>
