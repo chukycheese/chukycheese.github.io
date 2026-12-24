@@ -27,6 +27,30 @@ jobs:
       - name: Check post meta descriptions
         run: python3 scripts/check_meta_descriptions.py
 
+  astro-smoke:
+    name: Astro skeleton smoke (check + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: astro
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: astro/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: astro check
+        run: npx astro check
+
+      - name: astro build
+        run: npm run build
+
   build-and-link-check:
     runs-on: ubuntu-latest
     steps:
