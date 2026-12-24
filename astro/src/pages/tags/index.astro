@@ -1,12 +1,14 @@
 ---
-// /tags/ archive stub (issue #13, stage 2/5). Mirrors the Jekyll tag
+// /tags/ archive (issue #13, stage 2/5; UI stage 3). Mirrors the Jekyll tag
 // archive: one page, one anchored section per tag, posts only (Jekyll builds
 // site.tags from site.posts; collection documents don't contribute). Jekyll
-// merges the singular `tag` field with `tags`, so we do too.
+// merges the singular `tag` field with `tags`, so we do too. Anchor ids are
+// slugified+downcased like `_layouts/tags.html` (e.g. /tags/#notes).
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EntryList from '../../components/EntryList.astro';
 import { sortEntriesByDateDesc, type PostEntry } from '../../lib/urls';
+import { slugify } from '../../lib/text';
 
 const posts = sortEntriesByDateDesc(await getCollection('posts'));
 const grouped = new Map<string, PostEntry[]>();
@@ -20,15 +22,17 @@ const tags = [...grouped.keys()].sort((a, b) => a.localeCompare(b));
 ---
 
 <BaseLayout title="Posts by Tag">
-  <h1>Posts by Tag</h1>
-  <ul>
-    {tags.map((tag) => <li><a href={`#${tag}`}>{tag}</a></li>)}
+  <h1 class="page-title">Tags</h1>
+  <ul class="taxonomy-index">
+    {tags.map((tag) => <li><a href={`#${slugify(tag)}`}>{tag}</a></li>)}
   </ul>
   {
     tags.map((tag) => (
-      <section id={tag}>
-        <h2>{tag}</h2>
-        <EntryList entries={grouped.get(tag)!} />
+      <section id={slugify(tag)} class="taxonomy-section">
+        <h2 class="archive-subtitle">
+          <a href={`#${slugify(tag)}`}>{tag}</a>
+        </h2>
+        <EntryList entries={grouped.get(tag)!} kind="post" />
       </section>
     ))
   }

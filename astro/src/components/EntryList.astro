@@ -1,21 +1,86 @@
 ---
-// Lightweight entry list used by the home page, pagination pages and the
-// category archive. Visual polish arrives in stage 3.
-import type { PostEntry } from '../lib/urls';
-import { formatDate, postUrl } from '../lib/urls';
+// Clean cardless entry rows for lists and archives (issue #13, stage 3/5):
+// title, mono meta line (date · reading time · taxonomy), subtle hairline
+// dividers, quiet excerpt. Reading time mirrors Jekyll (`words_per_minute:
+// 150` over the raw body).
+import type { NoteEntry, PostEntry } from '../lib/urls';
+import { formatDate, noteUrl, postCategories, postUrl } from '../lib/urls';
+import { excerptFrom, readingMinutes, slugify } from '../lib/text';
 
 interface Props {
-  entries: PostEntry[];
+  entries: PostEntry[] | NoteEntry[];
+  kind?: 'post' | 'note';
+  showReadingTime?: boolean;
+  showExcerpt?: boolean;
 }
-const { entries } = Astro.props;
+
+const { entries, kind = 'post', showReadingTime = true, showExcerpt = true } = Astro.props;
+
+interface Row {
+  url: string;
+  title: string;
+  date: string;
+  minutes: number;
+  categories: string[];
+  tags: string[];
+  excerpt: string;
+}
+
+const rows: Row[] = entries.map((entry: PostEntry | NoteEntry) => {
+  const isPost = kind === 'post';
+  const post = entry as PostEntry;
+  return {
+    url: isPost ? postUrl(post) : noteUrl(entry as NoteEntry),
+    title: entry.data.title,
+    date: formatDate(entry.data.date),
+    minutes: readingMinutes(entry.body ?? ''),
+    categories: isPost ? postCategories(post) : [],
+    tags: isPost ? [] : [...(entry.data.tag ?? []), ...(entry.data.tags ?? [])],
+    excerpt: showExcerpt ? excerptFrom(entry.body ?? '') : '',
+  };
+});
 ---
 
-<ul>
+<ul class="entries-list">
   {
-    entries.map((entry) => (
-      <li>
-        <a href={postUrl(entry)}>{entry.data.title}</a>{' '}
-        <time datetime={formatDate(entry.data.date)}>{formatDate(entry.data.date)}</time>
+    rows.map((row) => (
+      <li class="entries-list__item">
+        <h2 class="entry-title">
+          <a href={row.url}>{row.title}</a>
+        </h2>
+        <p class="entry-meta">
+          <time datetime={row.date}>{row.date}</time>
+          {showReadingTime && (
+            <>
+              <span class="entry-meta__sep" aria-hidden="true">
+                ·
+              </span>
+              <span>{row.minutes} min read</span>
+            </>
+          )}
+          {row.categories.length > 0 && (
+            <>
+              <span class="entry-meta__sep" aria-hidden="true">
+                ·
+              </span>
+              {row.categories.map((category, index) => (
+                <>
+                  {index > 0 && ', '}
+                  <a href={`/categories/#${slugify(category)}`}>{category}</a>
+                </>
+              ))}
+            </>
+          )}
+          {row.tags.length > 0 && (
+            <>
+              <span class="entry-meta__sep" aria-hidden="true">
+                ·
+              </span>
+              <span>{row.tags.join(', ')}</span>
+            </>
+          )}
+        </p>
+        {row.excerpt && <p class="entry-excerpt">{row.excerpt}</p>}
       </li>
     ))
   }

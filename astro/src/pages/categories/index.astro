@@ -1,11 +1,13 @@
 ---
-// /categories/ archive stub (issue #13, stage 2/5). Mirrors the Jekyll
-// category archive: one page, one anchored section per category. The anchors
-// keep links like /categories/#statistics working across the cutover.
+// /categories/ archive (issue #13, stage 2/5; UI stage 3). Mirrors the
+// Jekyll category archive: one page, one anchored section per category.
+// Anchor ids are slugified+downcased like `_layouts/categories.html` so
+// links such as /categories/#statistics keep working across the cutover.
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EntryList from '../../components/EntryList.astro';
 import { postCategories, sortEntriesByDateDesc } from '../../lib/urls';
+import { slugify } from '../../lib/text';
 
 const posts = sortEntriesByDateDesc(await getCollection('posts'));
 const grouped = new Map<string, typeof posts>();
@@ -19,15 +21,17 @@ const categories = [...grouped.keys()].sort((a, b) => a.localeCompare(b));
 ---
 
 <BaseLayout title="Posts by Category">
-  <h1>Posts by Category</h1>
-  <ul>
-    {categories.map((category) => <li><a href={`#${category}`}>{category}</a></li>)}
+  <h1 class="page-title">Categories</h1>
+  <ul class="taxonomy-index">
+    {categories.map((category) => <li><a href={`#${slugify(category)}`}>{category}</a></li>)}
   </ul>
   {
     categories.map((category) => (
-      <section id={category}>
-        <h2>{category}</h2>
-        <EntryList entries={grouped.get(category)!} />
+      <section id={slugify(category)} class="taxonomy-section">
+        <h2 class="archive-subtitle">
+          <a href={`#${slugify(category)}`}>{category}</a>
+        </h2>
+        <EntryList entries={grouped.get(category)!} kind="post" />
       </section>
     ))
   }

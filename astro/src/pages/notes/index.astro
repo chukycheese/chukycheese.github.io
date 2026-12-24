@@ -3,21 +3,14 @@
 // which lists the `notes` collection (newest first).
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { formatDate, noteUrl, sortEntriesByDateDesc } from '../../lib/urls';
+import EntryList from '../../components/EntryList.astro';
+import { sortEntriesByDateDesc } from '../../lib/urls';
 
 const notes = sortEntriesByDateDesc(await getCollection('notes'));
 ---
 
-<BaseLayout title="Notes">
-  <h1>Notes</h1>
-  <ul>
-    {
-      notes.map((note) => (
-        <li>
-          <a href={noteUrl(note)}>{note.data.title}</a>{' '}
-          <time datetime={formatDate(note.data.date)}>{formatDate(note.data.date)}</time>
-        </li>
-      ))
-    }
-  </ul>
+<BaseLayout title="Notes" description="짧은 메모와 조각 아이디어를 위한 노트 층입니다.">
+  <h1 class="page-title">Notes</h1>
+  <p class="page-lead">글로 다듬기 전 조각 아이디어와 한 줄 관찰을 남기는 노트 층입니다.</p>
+  <EntryList entries={notes} kind="note" showReadingTime={false} />
 </BaseLayout>
