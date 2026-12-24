@@ -1,4 +1,4 @@
-name: CI (Jekyll build + link check)
+name: CI (Astro check, build, URL parity + link check)
 
 on:
   pull_request:
@@ -27,12 +27,9 @@ jobs:
       - name: Check post meta descriptions
         run: python3 scripts/check_meta_descriptions.py
 
-  astro-smoke:
-    name: Astro stage 2 smoke (check + build + URL parity)
+  astro:
+    name: Astro check + build + URL parity + link check
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: astro
     steps:
       - uses: actions/checkout@v4
 
@@ -40,7 +37,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: astro/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -57,27 +54,5 @@ jobs:
       - name: URL parity check (inventory vs dist/)
         run: npm run check:urls
 
-  build-and-link-check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.3'
-          bundler-cache: true
-
-      - name: Jekyll build (production)
-        env:
-          JEKYLL_ENV: production
-        run: bundle exec jekyll build
-
-      - name: Check internal links and images
-        env:
-          LANG: C.UTF-8
-        run: |
-          gem install html-proofer --version '~> 5.0'
-          # --disable-external: check internal links/images only (also covers the
-          #   site's own absolute https://chukycheese.github.io/... URLs)
-          # --no-enforce-https: skip scheme lint on external assets — out of scope
-          htmlproofer ./_site --disable-external --no-enforce-https
+      - name: Internal link & image check (dist/)
+        run: npm run check:links
