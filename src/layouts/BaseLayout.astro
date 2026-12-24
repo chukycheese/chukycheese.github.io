@@ -1,0 +1,135 @@
+---
+// Single-column editorial shell for every route (issue #13, stage 3/5 UI;
+// stage 5/5 cutover adds SEO head, giscus mount hooks, analytics and the
+// feed link carried over from the former Jekyll site).
+//
+// Theme: LIGHT is the true default. The inline head script runs before first
+// paint and applies ONLY a stored explicit preference; with no stored theme
+// it does nothing, so the CSS `:root` warm-paper palette renders regardless
+// of the OS color scheme. Dark activates via the header toggle, which sets
+// `html[data-theme="dark"]` and persists to localStorage('theme').
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import {
+  ADSENSE_CLIENT,
+  GTAG_MEASUREMENT_ID,
+  IS_PRODUCTION_BUILD,
+  SITE,
+  UMAMI_SCRIPT_URL,
+  UMAMI_WEBSITE_ID,
+} from '../lib/site-config';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** `article` for posts (adds article:* meta); `website` otherwise. */
+  type?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
+}
+
+const { title, description, type = 'website', publishedTime, modifiedTime } = Astro.props;
+const SITE_DESCRIPTION = SITE.description;
+
+const site = Astro.site ?? new URL(SITE.url);
+// The 404 route is written as `/404.html`; every other route is directory-style.
+const canonicalPath = Astro.url.pathname === '/404/' ? '/404.html' : Astro.url.pathname;
+const canonical = new URL(canonicalPath, site).href;
+const metaDescription = description ?? SITE_DESCRIPTION;
+const ogImage = new URL(SITE.ogImage, site).href;
+
+const escapeAttr = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE.author,
+  url: new URL('/', site).href,
+});
+
+// Analytics tags, production builds only (same staging as the Jekyll site's
+// `jekyll.environment == 'production'` guard).
+const gtagTag = GTAG_MEASUREMENT_ID
+  ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GTAG_MEASUREMENT_ID)}"></script>` +
+    `<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', ${JSON.stringify(GTAG_MEASUREMENT_ID)});</script>`
+  : '';
+const umamiTag =
+  UMAMI_SCRIPT_URL && UMAMI_WEBSITE_ID
+    ? `<script defer src="${escapeAttr(UMAMI_SCRIPT_URL)}" data-website-id="${escapeAttr(UMAMI_WEBSITE_ID)}"></script>`
+    : '';
+const adsenseTag = ADSENSE_CLIENT
+  ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(ADSENSE_CLIENT)}" crossorigin="anonymous"></script>`
+  : '';
+const productionTags = [adsenseTag, umamiTag, gtagTag].filter(Boolean).join('\n');
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={metaDescription} />
+    <meta name="author" content={SITE.author} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonical} />
+    <link
+      rel="alternate"
+      type="application/atom+xml"
+      title={`${SITE.title} Feed`}
+      href="/feed.xml"
+    />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content={SITE.locale.replace('-', '_')} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    <script type="application/ld+json" set:html={jsonLd} />
+
+    <!-- Theme init BEFORE paint: stored preference only. No stored theme ->
+         no attribute -> the :root LIGHT palette (owner override; no
+         prefers-color-scheme fallback). -->
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t === 'light' || t === 'dark') {
+            document.documentElement.setAttribute('data-theme', t);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <!-- Atkinson Hyperlegible (body) + Noto Sans KR (Korean) + Iosevka
+         (code/meta), display=swap — same pairing as the Jekyll head -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Sans+KR:wght@400;700&display=swap"
+    />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5/400.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5/700.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png" />
+    {IS_PRODUCTION_BUILD && productionTags && <Fragment set:html={productionTags} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <SiteHeader />
+    <main id="main" class="site-main">
+      <div class="wrap">
+        <slot />
+      </div>
+    </main>
+    <SiteFooter />
+  </body>
+</html>

@@ -1,0 +1,70 @@
+---
+// giscus comments for posts (issue #13, stage 5/5).
+//
+// Same repository, category, and `mapping: pathname` as the former Jekyll
+// `_config.yml`, so existing discussion threads stay attached to the identical
+// post pathnames. The iframe renders with the site's current theme (Light is
+// the site default) and is re-themed through postMessage whenever the header
+// toggle flips `html[data-theme]`.
+import { GISCUS } from '../lib/site-config';
+---
+
+<section class="comments" aria-label="댓글">
+  <h2 class="archive-subtitle comments__title">Comments</h2>
+  <div id="giscus-comments" class="giscus">
+    <script
+      is:inline
+      src="https://giscus.app/client.js"
+      data-repo={GISCUS.repo}
+      data-repo-id={GISCUS.repoId}
+      data-category={GISCUS.category}
+      data-category-id={GISCUS.categoryId}
+      data-mapping={GISCUS.mapping}
+      data-strict={GISCUS.strict}
+      data-reactions-enabled={GISCUS.reactionsEnabled}
+      data-emit-metadata={GISCUS.emitMetadata}
+      data-input-position={GISCUS.inputPosition}
+      data-theme="light"
+      data-lang={GISCUS.lang}
+      crossorigin="anonymous"
+      async
+    ></script>
+  </div>
+</section>
+
+<script>
+  const root = document.documentElement;
+  const currentTheme = (): 'light' | 'dark' =>
+    root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+
+  const postTheme = (): boolean => {
+    const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+    if (!frame || !frame.contentWindow) return false;
+    frame.contentWindow.postMessage(
+      { giscus: { setConfig: { theme: currentTheme() } } },
+      'https://giscus.app'
+    );
+    return true;
+  };
+
+  // Re-theme on every Light/Dark toggle.
+  new MutationObserver(postTheme).observe(root, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+
+  // The giscus iframe mounts asynchronously after client.js loads: wait for
+  // it, then align the iframe once it has finished loading.
+  let tries = 0;
+  const timer = window.setInterval(() => {
+    tries += 1;
+    const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+    if (frame) {
+      window.clearInterval(timer);
+      frame.addEventListener('load', postTheme);
+      postTheme();
+    } else if (tries > 150) {
+      window.clearInterval(timer);
+    }
+  }, 100);
+</script>
