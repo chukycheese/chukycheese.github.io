@@ -1,0 +1,97 @@
+---
+// Catch-all route reproducing Jekyll's dynamic URLs (issue #13, stage 2/5):
+//   posts: /:categories/:title/   (category segment collapses when absent)
+//   notes: /notes/:path/
+//   pagination: /page2/ .. /pageN/
+// Static routes (/, /notes/, /categories/, /tags/, /404.html) take priority
+// over this file automatically; every dynamic path is generated explicitly.
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EntryList from '../components/EntryList.astro';
+import {
+  formatDate,
+  noteUrl,
+  postUrl,
+  sortEntriesByDateDesc,
+  urlToParam,
+  type NoteEntry,
+  type PostEntry,
+} from '../lib/urls';
+import { pageSlice, pageUrl, totalPages as totalPagesOf } from '../lib/pagination';
+
+interface Props {
+  kind: 'post' | 'note' | 'page';
+  post?: PostEntry;
+  note?: NoteEntry;
+  page?: number;
+  totalPages?: number;
+}
+
+export async function getStaticPaths() {
+  const posts = sortEntriesByDateDesc(await getCollection('posts'));
+  const notes = sortEntriesByDateDesc(await getCollection('notes'));
+  const pages = totalPagesOf(posts.length);
+
+  return [
+    ...posts.map((post) => ({
+      params: { slug: urlToParam(postUrl(post)) },
+      props: { kind: 'post', post } satisfies Props,
+    })),
+    ...notes.map((note) => ({
+      params: { slug: urlToParam(noteUrl(note)) },
+      props: { kind: 'note', note } satisfies Props,
+    })),
+    ...Array.from({ length: pages - 1 }, (_, index) => ({
+      params: { slug: `page${index + 2}` },
+      props: { kind: 'page', page: index + 2, totalPages: pages } satisfies Props,
+    })),
+  ];
+}
+
+const props = Astro.props as Props;
+const renderedPost = props.kind === 'post' && props.post ? await render(props.post) : null;
+const renderedNote = props.kind === 'note' && props.note ? await render(props.note) : null;
+
+const posts = props.kind === 'page' ? sortEntriesByDateDesc(await getCollection('posts')) : [];
+const entries =
+  props.kind === 'page' && props.page ? pageSlice(posts, props.page) : [];
+const heading =
+  props.kind === 'page' && props.page && props.totalPages
+    ? `Page ${props.page} of ${props.totalPages}`
+    : (props.post?.data.title ?? props.note?.data.title ?? '');
+const description = props.post?.data.description;
+const prevHref = props.kind === 'page' && props.page ? pageUrl(props.page - 1) : '';
+const nextHref =
+  props.kind === 'page' && props.page && props.page < (props.totalPages ?? 1)
+    ? pageUrl(props.page + 1)
+    : '';
+---
+
+<BaseLayout title={heading} description={description}>
+  {
+    renderedPost && props.post ? (
+      <article>
+        <h1>{heading}</h1>
+        <p>
+          <time datetime={formatDate(props.post.data.date)}>{formatDate(props.post.data.date)}</time>
+        </p>
+        <renderedPost.Content />
+      </article>
+    ) : renderedNote && props.note ? (
+      <article>
+        <h1>{heading}</h1>
+        <renderedNote.Content />
+      </article>
+    ) : (
+      <>
+        <h1>{heading}</h1>
+        <EntryList entries={entries} />
+        <nav>
+          {prevHref && <a href={prevHref}>← Newer</a>}
+          {prevHref && nextHref && ' · '}
+          {nextHref && <a href={nextHref}>Older →</a>}
+        </nav>
+      </>
+    )
+  }
+</BaseLayout>

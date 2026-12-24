@@ -1,0 +1,22 @@
+---
+// Lightweight entry list used by the home page, pagination pages and the
+// category archive. Visual polish arrives in stage 3.
+import type { PostEntry } from '../lib/urls';
+import { formatDate, postUrl } from '../lib/urls';
+
+interface Props {
+  entries: PostEntry[];
+}
+const { entries } = Astro.props;
+---
+
+<ul>
+  {
+    entries.map((entry) => (
+      <li>
+        <a href={postUrl(entry)}>{entry.data.title}</a>{' '}
+        <time datetime={formatDate(entry.data.date)}>{formatDate(entry.data.date)}</time>
+      </li>
+    ))
+  }
+</ul>
