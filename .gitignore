@@ -1,39 +1,26 @@
-# Vim
-*~
-*.sw[p_]
+# Build output
+dist/
 
-# Sublime Text
-*.sublime-project
-*.sublime-workspace
+# Generated Astro types / caches
+.astro/
 
-# Ruby Gem
-*.gem
-.bundle
-Gemfile.lock
-**/vendor/bundle
-
-# Node.js and NPM
-node_modules
+# Dependencies
+node_modules/
 npm-debug.log*
-package-lock.json
-# keep the Astro workspace lockfile so CI's `npm ci` is reproducible
-!astro/package-lock.json
-codekit-config.json
 
-# macOS
+# OS
 .DS_Store
-
-# Jekyll generated files
-.jekyll-cache
-.jekyll-metadata
-.sass-cache
-_asset_bundler_cache
-_site
-
-# Post template
-_posts/_posts_template.md
-_posts/template.md
 
 # Python
 __pycache__/
 *.pyc
+
+# Editor
+*~
+*.sw[p_]
+*.sublime-project
+*.sublime-workspace
+
+# Post template
+_posts/_posts_template.md
+_posts/template.md

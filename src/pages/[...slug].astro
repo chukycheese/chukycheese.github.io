@@ -1,0 +1,203 @@
+---
+// Catch-all route reproducing Jekyll's dynamic URLs (issue #13, stages 2–4):
+//   posts: /:categories/:title/   (category segment collapses when absent)
+//   notes: /notes/:path/
+//   pagination: /page2/ .. /pageN/
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EntryList from '../components/EntryList.astro';
+import StageBadge from '../components/StageBadge.astro';
+import GardenConnections from '../components/GardenConnections.astro';
+import GiscusComments from '../components/GiscusComments.astro';
+import { getGardenConnections } from '../lib/garden-data';
+import {
+  entryTags,
+  formatDate,
+  formatUpdatedDate,
+  noteUrl,
+  postCategories,
+  postUrl,
+  sortEntriesByDateDesc,
+  urlToParam,
+  type NoteEntry,
+  type PostEntry,
+} from '../lib/urls';
+import { pageSlice, pageUrl, totalPages as totalPagesOf } from '../lib/pagination';
+import { readingMinutes, slugify } from '../lib/text';
+
+interface Props {
+  kind: 'post' | 'note' | 'page';
+  post?: PostEntry;
+  note?: NoteEntry;
+  page?: number;
+  totalPages?: number;
+}
+
+export async function getStaticPaths() {
+  const posts = sortEntriesByDateDesc(await getCollection('posts'));
+  const notes = sortEntriesByDateDesc(await getCollection('notes'));
+  const pages = totalPagesOf(posts.length);
+
+  return [
+    ...posts.map((post) => ({
+      params: { slug: urlToParam(postUrl(post)) },
+      props: { kind: 'post', post } satisfies Props,
+    })),
+    ...notes.map((note) => ({
+      params: { slug: urlToParam(noteUrl(note)) },
+      props: { kind: 'note', note } satisfies Props,
+    })),
+    ...Array.from({ length: pages - 1 }, (_, index) => ({
+      params: { slug: `page${index + 2}` },
+      props: { kind: 'page', page: index + 2, totalPages: pages } satisfies Props,
+    })),
+  ];
+}
+
+const props = Astro.props as Props;
+const renderedPost = props.kind === 'post' && props.post ? await render(props.post) : null;
+const renderedNote = props.kind === 'note' && props.note ? await render(props.note) : null;
+
+const posts = props.kind === 'page' ? sortEntriesByDateDesc(await getCollection('posts')) : [];
+const entries =
+  props.kind === 'page' && props.page ? pageSlice(posts, props.page) : [];
+const prevHref = props.kind === 'page' && props.page ? pageUrl(props.page - 1) : '';
+const nextHref =
+  props.kind === 'page' && props.page && props.page < (props.totalPages ?? 1)
+    ? pageUrl(props.page + 1)
+    : '';
+
+const currentUrl = props.post
+  ? postUrl(props.post)
+  : props.note
+    ? noteUrl(props.note)
+    : null;
+const connections = currentUrl ? await getGardenConnections() : null;
+const backlinks = currentUrl && connections ? (connections.backlinksByUrl.get(currentUrl) ?? []) : [];
+const related = currentUrl && connections ? (connections.relatedByUrl.get(currentUrl) ?? []) : [];
+
+const postDate = formatDate(props.post?.data.date);
+const postUpdated = props.post ? formatUpdatedDate(props.post) : undefined;
+const postMinutes = props.post ? readingMinutes(props.post.body ?? '') : 0;
+const postCategoriesList = props.post ? postCategories(props.post) : [];
+const postTags = props.post ? entryTags(props.post) : [];
+
+const noteDate = formatDate(props.note?.data.date);
+const noteUpdated = props.note ? formatUpdatedDate(props.note) : undefined;
+const noteTags = props.note ? entryTags(props.note) : [];
+---
+
+<BaseLayout
+  title={
+    props.kind === 'page'
+      ? `Make a dent in the universe — Page ${props.page}`
+      : (props.post?.data.title ?? props.note?.data.title ?? 'Make a dent in the universe')
+  }
+  description={props.post?.data.description}
+  type={props.post ? 'article' : 'website'}
+  publishedTime={props.post ? postDate : undefined}
+  modifiedTime={props.post ? postUpdated : undefined}
+>
+  {
+    renderedPost && props.post ? (
+      <article>
+        <header>
+          <h1 class="page-title">{props.post.data.title}</h1>
+          <p class="page-meta">
+            <time datetime={postDate}>{postDate}</time>
+            {postUpdated && (
+              <>
+                <span class="page-meta__sep" aria-hidden="true">·</span>
+                <span>
+                  Updated <time datetime={postUpdated}>{postUpdated}</time>
+                </span>
+              </>
+            )}
+            <span class="page-meta__sep" aria-hidden="true">·</span>
+            <span>{postMinutes} min read</span>
+            {props.post.data.stage && (
+              <>
+                <span class="page-meta__sep" aria-hidden="true">·</span>
+                <StageBadge stage={props.post.data.stage} />
+              </>
+            )}
+            {postCategoriesList.length > 0 && (
+              <>
+                <span class="page-meta__sep" aria-hidden="true">·</span>
+                {postCategoriesList.map((category, index) => (
+                  <>
+                    {index > 0 && ', '}
+                    <a href={`/categories/#${slugify(category)}`}>{category}</a>
+                  </>
+                ))}
+              </>
+            )}
+          </p>
+        </header>
+        <div class="prose">
+          <renderedPost.Content />
+        </div>
+        {postTags.length > 0 && (
+          <p class="page-tags" aria-label="태그">
+            {postTags.map((tag) => (
+              <a class="tag-link" href={`/tags/#${slugify(tag)}`}>
+                #{tag}
+              </a>
+            ))}
+          </p>
+        )}
+        <GardenConnections backlinks={backlinks} related={related} />
+        <GiscusComments />
+        <a class="back-link" href="/">← All posts</a>
+      </article>
+    ) : renderedNote && props.note ? (
+      <article>
+        <header>
+          <h1 class="page-title">{props.note.data.title}</h1>
+          <p class="page-meta">
+            <time datetime={noteDate}>{noteDate}</time>
+            {noteUpdated && (
+              <>
+                <span class="page-meta__sep" aria-hidden="true">·</span>
+                <span>
+                  Updated <time datetime={noteUpdated}>{noteUpdated}</time>
+                </span>
+              </>
+            )}
+            {props.note.data.stage && (
+              <>
+                <span class="page-meta__sep" aria-hidden="true">·</span>
+                <StageBadge stage={props.note.data.stage} />
+              </>
+            )}
+            {noteTags.length > 0 && (
+              <>
+                <span class="page-meta__sep" aria-hidden="true">·</span>
+                {noteTags.map((tag, index) => (
+                  <>
+                    {index > 0 && ', '}
+                    <a href={`/tags/#${slugify(tag)}`}>#{tag}</a>
+                  </>
+                ))}
+              </>
+            )}
+          </p>
+        </header>
+        <div class="prose">
+          <renderedNote.Content />
+        </div>
+        <GardenConnections backlinks={backlinks} related={related} />
+        <a class="back-link" href="/notes/">← All notes</a>
+      </article>
+    ) : (
+      <>
+        <h1 class="visually-hidden">{`Posts — page ${props.page}`}</h1>
+        <EntryList entries={entries} kind="post" />
+        <nav class="pager" aria-label="페이지 탐색">
+          {prevHref ? <a href={prevHref}>← Newer</a> : <span class="is-disabled" aria-hidden="true">← Newer</span>}
+          {nextHref ? <a href={nextHref}>Older →</a> : <span class="is-disabled" aria-hidden="true">Older →</span>}
+        </nav>
+      </>
+    )
+  }
+</BaseLayout>
