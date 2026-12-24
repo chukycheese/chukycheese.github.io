@@ -1,6 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import { copyFileSync, cpSync, existsSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -49,6 +49,26 @@ function copyRepoStatic() {
         if (existsSync(imagesSrc)) {
           cpSync(imagesSrc, path.join(distDir, 'images'), { recursive: true });
           logger.info('Copied repo images/ into dist/images/');
+        }
+
+        // Favicons referenced by the Astro <head> (stage 3): repo-root
+        // favicon.ico plus the three assets/images/ icons. Copied, never
+        // moved — the Jekyll sources stay untouched.
+        const rootFavicons = ['favicon.ico'];
+        for (const file of rootFavicons) {
+          const src = path.join(repoRoot, file);
+          if (existsSync(src)) copyFileSync(src, path.join(distDir, file));
+        }
+        const assetFavicons = ['favicon.svg', 'favicon-32x32.png', 'apple-touch-icon.png'];
+        for (const file of assetFavicons) {
+          const src = path.join(repoRoot, 'assets', 'images', file);
+          if (existsSync(src)) {
+            mkdirSync(path.join(distDir, 'assets', 'images'), { recursive: true });
+            copyFileSync(src, path.join(distDir, 'assets', 'images', file));
+          }
+        }
+        if (existsSync(path.join(distDir, 'favicon.ico'))) {
+          logger.info('Copied favicons into dist/ (favicon.ico, assets/images/)');
         }
 
         const googleVerification = 'googlee90b5295da6ab1d2.html';

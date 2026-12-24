@@ -1,0 +1,40 @@
+---
+// Minimal 1-row masthead for the Astro editorial UI (issue #13, stage 3/5):
+// site title left, concise nav + Light/Dark toggle right. No sidebar, no
+// gray masthead bar, no Minimal Mistakes markup. The toggle persists to
+// localStorage('theme') and flips `html[data-theme]`; the CSS default is
+// LIGHT, so a first visit with no stored preference renders light.
+---
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="site-title" href="/">Make a dent in the universe</a>
+    <nav class="site-nav" aria-label="주 메뉴">
+      <a href="/">Posts</a>
+      <a href="/notes/">Notes</a>
+      <a href="/categories/">Categories</a>
+      <a href="/tags/">Tags</a>
+      <a href="/search/">Search</a>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="색상 테마 전환" title="색상 테마 전환">
+        <svg class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"></circle><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1"></path></svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M13.4 9.7A5.8 5.8 0 0 1 6.3 2.6a5.8 5.8 0 1 0 7.1 7.1Z"></path></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Toggle Light/Dark and persist the explicit choice. LIGHT is the default
+  // (no stored preference and no attribute -> the :root light palette).
+  const toggle = document.getElementById('theme-toggle');
+  toggle?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      /* private mode: keep the in-page theme, skip persistence */
+    }
+  });
+</script>

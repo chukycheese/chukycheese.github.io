@@ -1,0 +1,16 @@
+---
+// /search/ stub (issue #13, stage 3/5). The header nav links here so the
+// Search entry resolves without breaking `check:urls`; real client-side
+// search arrives in stage 4.
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Search" description="Site search is on its way.">
+  <h1 class="page-title">Search</h1>
+  <p class="page-lead">Site search is coming in a later stage of the migration.</p>
+  <p class="search-placeholder">
+    Until then, browse the <a href="/">post list</a>, the
+    <a href="/categories/">category</a> or <a href="/tags/">tag</a> archives,
+    or the <a href="/notes/">notes</a> index.
+  </p>
+</BaseLayout>
