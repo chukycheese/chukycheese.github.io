@@ -3,6 +3,9 @@ import { defineConfig } from 'astro/config';
 import { copyFileSync, cpSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { remarkWikilinks } from './src/lib/remark-wikilinks';
+
+const REPO_ROOT = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 
 /**
  * Legacy-URL tolerance (issue #13, stage 2/5).
@@ -20,6 +23,7 @@ import path from 'node:path';
  * pipeline relies on decodeURI throwing.
  */
 const originalDecodeURI = globalThis.decodeURI;
+/** @param {string} uri */
 globalThis.decodeURI = function tolerantDecodeURI(uri) {
   try {
     return originalDecodeURI(uri);
@@ -90,6 +94,9 @@ export default defineConfig({
   site: 'https://chukycheese.github.io',
   output: 'static',
   trailingSlash: 'ignore',
+  markdown: {
+    remarkPlugins: [[remarkWikilinks, { repoRoot: REPO_ROOT }]],
+  },
   image: {
     // Stage 2 does no asset processing: content images are remote URLs or
     // absolute `/images/...` paths served verbatim from the copied repo

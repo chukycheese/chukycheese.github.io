@@ -1,0 +1,69 @@
+---
+// Build-time Backlinks and Related entries section for post/note pages (issue #13, stage 4/5).
+import StageBadge from './StageBadge.astro';
+import type { BacklinkItem, RelatedItem } from '../lib/garden';
+
+interface Props {
+  backlinks: BacklinkItem[];
+  related: RelatedItem[];
+}
+
+const { backlinks, related } = Astro.props;
+const hasConnections = backlinks.length > 0 || related.length > 0;
+---
+
+{
+  hasConnections && (
+    <aside class="garden-connections" aria-label="연결된 글과 노트">
+      {backlinks.length > 0 && (
+        <section class="garden-connections__group">
+          <h2 class="archive-subtitle">Backlinks ({backlinks.length})</h2>
+          <ul class="garden-links-list">
+            {backlinks.map(({ source, snippet }) => (
+              <li class="garden-links-list__item">
+                <div class="garden-links-list__head">
+                  <a class="garden-links-list__title" href={source.url}>
+                    {source.title}
+                  </a>
+                  <span class="garden-links-list__meta">
+                    <span class="kind-pill">{source.kind === 'note' ? 'Note' : 'Post'}</span>
+                    <time datetime={source.date}>{source.date}</time>
+                    <StageBadge stage={source.stage} />
+                  </span>
+                </div>
+                {snippet && <p class="garden-links-list__snippet">{snippet}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {related.length > 0 && (
+        <section class="garden-connections__group">
+          <h2 class="archive-subtitle">Related</h2>
+          <ul class="garden-links-list">
+            {related.map(({ entry, sharedTopics }) => (
+              <li class="garden-links-list__item">
+                <div class="garden-links-list__head">
+                  <a class="garden-links-list__title" href={entry.url}>
+                    {entry.title}
+                  </a>
+                  <span class="garden-links-list__meta">
+                    <span class="kind-pill">{entry.kind === 'note' ? 'Note' : 'Post'}</span>
+                    <time datetime={entry.date}>{entry.date}</time>
+                    <StageBadge stage={entry.stage} />
+                  </span>
+                </div>
+                {sharedTopics.length > 0 && (
+                  <p class="garden-links-list__topics">
+                    Shared: {sharedTopics.join(', ')}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </aside>
+  )
+}

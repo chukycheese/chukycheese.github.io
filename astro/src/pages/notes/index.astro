@@ -1,16 +1,114 @@
 ---
-// /notes/ index (issue #13, stage 2/5). Mirrors Jekyll's `_pages/notes.md`
-// which lists the `notes` collection (newest first).
+// /notes/ index (issue #13, stages 2–4).
+// Lists the `notes` collection with Digital Garden stage filtering and sorting
+// (newest vs recently updated).
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EntryList from '../../components/EntryList.astro';
 import { sortEntriesByDateDesc } from '../../lib/urls';
 
 const notes = sortEntriesByDateDesc(await getCollection('notes'));
+const stageCounts = {
+  all: notes.length,
+  seedling: notes.filter((n) => n.data.stage === 'seedling').length,
+  budding: notes.filter((n) => n.data.stage === 'budding').length,
+  evergreen: notes.filter((n) => n.data.stage === 'evergreen').length,
+};
 ---
 
 <BaseLayout title="Notes" description="짧은 메모와 조각 아이디어를 위한 노트 층입니다.">
   <h1 class="page-title">Notes</h1>
   <p class="page-lead">글로 다듬기 전 조각 아이디어와 한 줄 관찰을 남기는 노트 층입니다.</p>
-  <EntryList entries={notes} kind="note" showReadingTime={false} />
+
+  <div class="garden-controls" data-notes-controls>
+    <div class="garden-controls__group" role="group" aria-label="성숙도 필터">
+      <button type="button" class="filter-chip is-active" data-stage-filter="all" aria-pressed="true">
+        All <span class="filter-chip__count">{stageCounts.all}</span>
+      </button>
+      <button type="button" class="filter-chip" data-stage-filter="seedling" aria-pressed="false">
+        Seedling <span class="filter-chip__count">{stageCounts.seedling}</span>
+      </button>
+      <button type="button" class="filter-chip" data-stage-filter="budding" aria-pressed="false">
+        Budding <span class="filter-chip__count">{stageCounts.budding}</span>
+      </button>
+      <button type="button" class="filter-chip" data-stage-filter="evergreen" aria-pressed="false">
+        Evergreen <span class="filter-chip__count">{stageCounts.evergreen}</span>
+      </button>
+    </div>
+
+    <div class="garden-controls__group" role="group" aria-label="정렬 기준">
+      <button type="button" class="filter-chip is-active" data-sort-by="date" aria-pressed="true">
+        Newest
+      </button>
+      <button type="button" class="filter-chip" data-sort-by="updated" aria-pressed="false">
+        Recently updated
+      </button>
+    </div>
+  </div>
+
+  <div data-notes-list>
+    <EntryList entries={notes} kind="note" showReadingTime={false} />
+  </div>
+  <p class="garden-empty" data-notes-empty hidden>선택한 성숙도 단계의 노트가 아직 없습니다.</p>
 </BaseLayout>
+
+<script>
+  const controls = document.querySelector('[data-notes-controls]');
+  const listWrapper = document.querySelector('[data-notes-list]');
+  const list = listWrapper?.querySelector<HTMLUListElement>('.entries-list');
+  const emptyNotice = document.querySelector<HTMLElement>('[data-notes-empty]');
+
+  if (controls && list) {
+    let activeStage = 'all';
+    let activeSort = 'date';
+
+    const update = () => {
+      const items = [...list.querySelectorAll<HTMLLIElement>('.entries-list__item')];
+      items.sort((a, b) => {
+        const key = activeSort === 'updated' ? 'updated' : 'date';
+        const aVal = a.dataset[key] ?? '';
+        const bVal = b.dataset[key] ?? '';
+        return bVal.localeCompare(aVal);
+      });
+
+      let visibleCount = 0;
+      for (const item of items) {
+        const matches = activeStage === 'all' || item.dataset.stage === activeStage;
+        item.hidden = !matches;
+        if (matches) visibleCount += 1;
+        list.appendChild(item);
+      }
+
+      if (emptyNotice) {
+        emptyNotice.hidden = visibleCount > 0;
+      }
+    };
+
+    controls.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest('button');
+      if (!button) return;
+
+      const stage = button.dataset.stageFilter;
+      if (stage) {
+        activeStage = stage;
+        for (const btn of controls.querySelectorAll<HTMLButtonElement>('[data-stage-filter]')) {
+          const selected = btn === button;
+          btn.classList.toggle('is-active', selected);
+          btn.setAttribute('aria-pressed', String(selected));
+        }
+        update();
+      }
+
+      const sortBy = button.dataset.sortBy;
+      if (sortBy) {
+        activeSort = sortBy;
+        for (const btn of controls.querySelectorAll<HTMLButtonElement>('[data-sort-by]')) {
+          const selected = btn === button;
+          btn.classList.toggle('is-active', selected);
+          btn.setAttribute('aria-pressed', String(selected));
+        }
+        update();
+      }
+    });
+  }
+</script>
