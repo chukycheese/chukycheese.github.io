@@ -16,6 +16,8 @@ Gemfile.lock
 node_modules
 npm-debug.log*
 package-lock.json
+# keep the Astro workspace lockfile so CI's `npm ci` is reproducible
+!astro/package-lock.json
 codekit-config.json
 
 # macOS

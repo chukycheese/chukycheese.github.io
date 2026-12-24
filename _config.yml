@@ -192,6 +192,7 @@ exclude:
   - tmp
   - /docs # ignore Minimal Mistakes /docs
   - /test # ignore Minimal Mistakes /test
+  - astro # Astro migration skeleton (issue #13); keeps Jekyll build untouched
 keep_files:
   - .git
   - .svn
