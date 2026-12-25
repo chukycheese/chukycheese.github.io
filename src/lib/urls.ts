@@ -70,8 +70,10 @@ export function formatUpdatedDate(entry: {
 
 /**
  * Jekyll post categories: the `category` field (string or list) merged with
- * `categories`. The typo'd `scategory` field is intentionally ignored —
- * Jekyll ignores it too, so it must not leak into URLs.
+ * `categories`. (Historical note: 2019-01-09-aic.md used to carry the typo'd
+ * `scategory` field, which Jekyll ignored, leaving that post at `/aic/`.
+ * The typo is fixed and `/aic/` is now an Astro redirect to
+ * `/statistics/aic/` — see astro.config.mjs.)
  */
 export function postCategories(post: PostEntry): string[] {
   return [...new Set([...toList(post.data.category), ...toList(post.data.categories)])];

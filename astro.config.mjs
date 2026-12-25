@@ -3,6 +3,8 @@ import { defineConfig } from 'astro/config';
 import { copyFileSync, cpSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 import { remarkWikilinks } from './src/lib/remark-wikilinks';
 
 // Stage 5 cutover: the Astro project lives at the repository root, so the
@@ -98,8 +100,25 @@ export default defineConfig({
   site: 'https://blog.chukycheese.dev',
   output: 'static',
   trailingSlash: 'ignore',
+  /**
+   * Legacy-URL safety net: `2019-01-09-aic.md` had a `scategory` front-matter
+   * typo that Jekyll (and this Astro port) ignored, so the post lived at
+   * `/aic/` with no category segment. Fixing the typo moves it to
+   * `/statistics/aic/` (Jekyll permalink `/:categories/:title/`); the
+   * redirect keeps the former URL reachable. In `output: 'static'` Astro
+   * emits a meta-refresh HTML page at `dist/aic/index.html`, so GitHub Pages
+   * serves it with no server config.
+   */
+  redirects: {
+    '/aic/': '/statistics/aic/',
+  },
   markdown: {
-    remarkPlugins: [[remarkWikilinks, { repoRoot: REPO_ROOT }]],
+    // remarkMath parses `$...$` / `$$...$$` (remark-math) into math nodes;
+    // remarkWikilinks already skips `math`/`inlineMath` nodes, so the two
+    // plugins are order-safe. rehypeKatex then renders the math nodes with
+    // self-hosted KaTeX (CSS imported in BaseLayout.astro — no CDN).
+    remarkPlugins: [remarkMath, [remarkWikilinks, { repoRoot: REPO_ROOT }]],
+    rehypePlugins: [rehypeKatex],
   },
   image: {
     // Stage 2 does no asset processing: content images are remote URLs or

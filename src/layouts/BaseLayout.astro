@@ -9,6 +9,10 @@
 // of the OS color scheme. Dark activates via the header toggle, which sets
 // `html[data-theme="dark"]` and persists to localStorage('theme').
 import '../styles/global.css';
+// Self-hosted KaTeX styling + fonts: Astro bundles the CSS and emits the
+// woff2 files from the installed package, so math renders offline and on
+// GitHub Pages with no CDN dependency.
+import 'katex/dist/katex.min.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import {

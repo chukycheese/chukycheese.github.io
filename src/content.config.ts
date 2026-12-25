@@ -13,9 +13,10 @@
 //
 // Schemas are deliberately tolerant:
 // - Unknown front-matter keys are stripped rather than rejected, so a new
-//   Jekyll field never breaks `astro build`. (`scategory` in
-//   2019-01-09-aic.md is a front-matter typo that Jekyll ignores — it is
-//   intentionally absent here so URL generation cannot pick it up.)
+//   Jekyll field never breaks `astro build`. (Historical note: `scategory` in
+//   2019-01-09-aic.md was a front-matter typo that Jekyll ignored, leaving
+//   the post at `/aic/`; the typo is now fixed to `category` and the former
+//   URL is kept alive by the Astro `redirects` entry for `/aic/`.)
 // - Jekyll accepts scalars where Astro users write lists (`category: foo`)
 //   and vice versa (`category:\n  - foo`), so both shapes are allowed and
 //   normalised in src/lib/urls.ts.

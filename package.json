@@ -16,7 +16,10 @@
   },
   "dependencies": {
     "astro": "^5.16.0",
-    "js-yaml": "^4.1.0"
+    "js-yaml": "^4.1.0",
+    "katex": "^0.16.47",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",

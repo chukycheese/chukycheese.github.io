@@ -1,7 +1,7 @@
 ---
 layout: post
 title: (번역) 29가지 통계 개념 - ADF(Augmented Dicky Fuller) 검정
-date: 2019-01-01 01:30:00
+date: 2019-01-08 01:30:00
 toc: true
 toc_sticky: true
 category: 
