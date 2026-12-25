@@ -301,8 +301,8 @@ export function extractOutboundReferences(
     if (norm) record(norm, match.index ?? 0);
   }
 
-  // 3. Autolinks <https://chukycheese.github.io/...>
-  const autoLinkRe = /<(https?:\/\/chukycheese\.github\.io[^>\s]+)>/gi;
+  // 3. Autolinks <https://blog.chukycheese.dev/...> or legacy <https://chukycheese.github.io/...>
+  const autoLinkRe = /<(https?:\/\/(?:blog\.chukycheese\.dev|chukycheese\.github\.io)[^>\s]+)>/gi;
   for (const match of masked.matchAll(autoLinkRe)) {
     const norm = normalizeInternalHref(match[1]);
     if (norm) record(norm, match.index ?? 0);

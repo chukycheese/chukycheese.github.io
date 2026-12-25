@@ -16,10 +16,11 @@ import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const distDir = path.join(repoRoot, 'dist');
-const SITE_ORIGIN = 'https://chukycheese.github.io';
+const SITE_ORIGINS = ['https://blog.chukycheese.dev', 'https://chukycheese.github.io'];
 
 /** Root files that must exist in dist/ after the cutover. */
 const REQUIRED_FILES = [
+  'CNAME',
   'index.html',
   '404.html',
   'feed.xml',
@@ -103,8 +104,9 @@ for (const file of htmlFiles) {
     if (target.startsWith('#')) continue;
 
     if (/^https?:\/\//i.test(target)) {
-      if (!target.startsWith(SITE_ORIGIN)) continue; // external — skipped
-      target = target.slice(SITE_ORIGIN.length) || '/';
+      const matchedOrigin = SITE_ORIGINS.find((origin) => target.startsWith(origin));
+      if (!matchedOrigin) continue; // external — skipped
+      target = target.slice(matchedOrigin.length) || '/';
     } else if (/^\/\//.test(target)) {
       continue;
     }

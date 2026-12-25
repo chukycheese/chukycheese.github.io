@@ -1,6 +1,6 @@
 # Chuky's blog
 
-[chukycheese.github.io](https://chukycheese.github.io) — a single-column Digital Garden
+[blog.chukycheese.dev](https://blog.chukycheese.dev) — a single-column Digital Garden
 built with [Astro](https://astro.build) and deployed to GitHub Pages.
 
 ## Structure
@@ -25,7 +25,7 @@ tests/                  Astro unit tests (garden.test.ts) + Python validator tes
 docs/migration-url-inventory.json  Stage 1 URL snapshot (60 HTML routes)
 ```
 
-Root static files served as-is: `favicon.ico`, `ads.txt`, `googlee90b5295da6ab1d2.html`.
+Root static files served as-is: `favicon.ico`, `ads.txt`, `googlee90b5295da6ab1d2.html`, and `public/CNAME` (`blog.chukycheese.dev` → `dist/CNAME`).
 
 ## Commands
 

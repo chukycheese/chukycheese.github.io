@@ -33,7 +33,7 @@ export const SITE = {
   locale: 'en-US',
   ogImage: '/images/chukycheese profile.jpeg',
   /** Origin of the public site; mirrors `site` in astro.config.mjs. */
-  url: 'https://chukycheese.github.io',
+  url: 'https://blog.chukycheese.dev',
 } as const;
 
 /**

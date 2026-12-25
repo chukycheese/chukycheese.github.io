@@ -3,9 +3,9 @@
 
 import { toDate } from './urls';
 
-/** Origin without a trailing slash, e.g. `https://chukycheese.github.io`. */
+/** Origin without a trailing slash, e.g. `https://blog.chukycheese.dev`. */
 export function siteOrigin(site: URL | undefined): string {
-  return (site?.origin ?? 'https://chukycheese.github.io').replace(/\/+$/, '');
+  return (site?.origin ?? 'https://blog.chukycheese.dev').replace(/\/+$/, '');
 }
 
 // XML 1.0 forbids most C0 control characters even inside CDATA. Some legacy
