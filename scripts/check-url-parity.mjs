@@ -10,6 +10,10 @@
 //   pagination   /, /page2/ .. /page7/       -> dist/index.html ...
 //   other_pages  /404.html, /googlee90…html, -> copied verbatim
 //                /images/**/**.html
+//   redirects    /aic/                       -> Astro static-output meta-refresh
+//                page (dist/aic/index.html) keeping the former no-category
+//                URL of 2019-01-09-aic.md reachable after the `scategory`
+//                typo fix moved the post to /statistics/aic/.
 //
 // Non-HTML routes (feeds_misc: ads.txt, banner.js, ...) are out of scope for
 // stage 2 and are intentionally skipped.
@@ -23,7 +27,7 @@ const inventoryPath = path.join(repoRoot, 'docs', 'migration-url-inventory.json'
 const distDir = path.join(repoRoot, 'dist');
 
 /** HTML route groups from the inventory, in inventory key order. */
-const HTML_GROUPS = ['posts', 'notes', 'archives', 'pagination', 'other_pages'];
+const HTML_GROUPS = ['posts', 'notes', 'archives', 'pagination', 'other_pages', 'redirects'];
 
 function expectedDistFile(route) {
   const cleaned = route.replace(/^\/+/, '');

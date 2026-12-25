@@ -22,7 +22,7 @@ description: 쉽게 풀어 쓴 29가지 통계 개념 번역 연재물의 목차
 * [정확도(Accuracy) 와 정밀도(Precision)](https://chukycheese.github.io/statistics/accuracy-and-precision/)
 * [ADF -- Augmented Dickey Fuller Test](https://chukycheese.github.io/statistics/augmented-dickey-fuller-test/)
 * [수정된 $R^2$: 무엇에 사용하는 것인가?](https://chukycheese.github.io/statistics/adjusted-r2/)
-* [Akaike's Information Criterion(AIC) 의 정의와 공식](https://chukycheese.github.io/aic/)
+* [Akaike's Information Criterion(AIC) 의 정의와 공식](https://chukycheese.github.io/statistics/aic/)
 * [NCOVA: 공분산분석(Analysis of Covariance)](https://chukycheese.github.io/statistics/ancova/)
 * [평균으로부터 양쪽으로 떨어진 z-값 사이의 넓이](https://chukycheese.github.io/statistics/area-between-two-z-values-on-opposite-sides-of-mean/)
 * [통계학에서의 넓이에 대한 원칙](https://chukycheese.github.io/statistics/area-principle/)
