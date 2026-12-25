@@ -8,7 +8,7 @@ category:
     - data-analytics
 tag:
     - product-analytics
-    - product-growth
+    - translation
 mathjax: true
 comment: true
 description: 듀오링고의 350% 성장 뒷이야기를 다룬 번역 시리즈의 Part 3입니다. 리더보드, 푸시 알림, 연속 학습 벡터와 CURR 이후의 성장, 전체적인 결과까지 마무리합니다.

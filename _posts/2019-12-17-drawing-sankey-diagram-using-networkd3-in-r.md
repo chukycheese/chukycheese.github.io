@@ -6,7 +6,6 @@ toc: true
 toc_sticky: true
 category: data-analytics
 tag:
-    - data-analytics
     - visualization
     - sankey-diagram
 mathjax: true

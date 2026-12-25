@@ -7,7 +7,6 @@ toc_sticky: true
 category: 
     - data-analytics
 tag:
-    - data-tracking
     - user-behavior
     - product-analytics
 mathjax: true

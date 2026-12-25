@@ -1,11 +1,10 @@
 ---
 layout: post
-title: GitHub 블로그에 Jupyter notebook 올리는 방법
+title: (번역) GitHub 블로그에 Jupyter notebook 올리는 방법
 date: 2019-01-02
 toc: true
 toc_sticky: true
-category:
-    - github-pages
+category: github-pages
 tag:
     - github-pages
     - translation

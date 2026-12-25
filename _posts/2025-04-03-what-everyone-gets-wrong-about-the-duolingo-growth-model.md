@@ -8,7 +8,7 @@ category:
     - data-analytics
 tag:
     - product-analytics
-    - product-growth
+    - translation
 mathjax: true
 comment: true
 description: 듀오링고의 그로스 모델에 대한 흔한 오해를 짚은 번역 글입니다. 여러분은 듀오링고가 아닙니다라는 문제 제기에서 시작해 그렇다면 중요한 것이 무엇인지 살펴봅니다.
