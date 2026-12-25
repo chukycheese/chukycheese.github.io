@@ -143,7 +143,7 @@ test('extractOutboundReferences and buildGardenConnections compute backlinks and
   const refs = extractOutboundReferences(
     [
       'Self link [[meaningful-metrics]] must be ignored.',
-      'Links to [[notes-layer|노트]] and [AB](https://chukycheese.github.io/statistics/ab-test-is-ruining-statistics/).',
+      'Links to [[notes-layer|노트]] and [AB](https://blog.chukycheese.dev/statistics/ab-test-is-ruining-statistics/).',
       '```js\nconst ignored = "[[notes-layer]]";\n```',
     ].join('\n'),
     catalog,
@@ -154,6 +154,16 @@ test('extractOutboundReferences and buildGardenConnections compute backlinks and
   assert.deepEqual(
     refs.map((r) => r.targetUrl).sort(),
     ['/notes/2026-12-13-notes-layer/', '/statistics/ab-test-is-ruining-statistics/']
+  );
+
+  const legacyAutoRefs = extractOutboundReferences(
+    'Legacy autolink <https://chukycheese.github.io/data-analytics/meaningful-metrics/>.',
+    catalog,
+    '/statistics/ab-test-is-ruining-statistics/'
+  );
+  assert.deepEqual(
+    legacyAutoRefs.map((r) => r.targetUrl),
+    ['/data-analytics/meaningful-metrics/']
   );
 
   const { backlinksByUrl, relatedByUrl } = buildGardenConnections([

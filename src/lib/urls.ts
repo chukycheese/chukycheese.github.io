@@ -14,7 +14,7 @@ export type NoteEntry = CollectionEntry<'notes'>;
 export type GardenStage = 'seedling' | 'budding' | 'evergreen';
 
 const DATE_PREFIX = /^\d{4}-\d{2}-\d{2}-/;
-const SITE_ORIGIN_RE = /^https?:\/\/chukycheese\.github\.io/i;
+const SITE_ORIGIN_RE = /^https?:\/\/(?:blog\.chukycheese\.dev|chukycheese\.github\.io)/i;
 
 /** Jekyll `:title` — filename without the date prefix and extension. */
 export function postSlug(post: PostEntry): string {

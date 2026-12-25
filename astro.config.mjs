@@ -92,11 +92,10 @@ function copyRepoStatic() {
 }
 
 // https://astro.build/config
-// Static output for GitHub Pages. `site` stays on the github.io origin until
-// the custom domain (chukycheese.dev) DNS points at GitHub Pages; when it
-// does, switch this to https://chukycheese.dev and add CNAME.
+// Static output for GitHub Pages with the custom domain blog.chukycheese.dev
+// (pinned via public/CNAME -> dist/CNAME).
 export default defineConfig({
-  site: 'https://chukycheese.github.io',
+  site: 'https://blog.chukycheese.dev',
   output: 'static',
   trailingSlash: 'ignore',
   markdown: {
