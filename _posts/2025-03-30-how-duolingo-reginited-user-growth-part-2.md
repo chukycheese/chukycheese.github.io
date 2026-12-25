@@ -8,7 +8,7 @@ category:
     - data-analytics
 tag:
     - product-analytics
-    - product-growth
+    - translation
 mathjax: true
 comment: true
 description: 듀오링고의 350% 성장 뒷이야기를 다룬 번역 시리즈의 Part 2입니다. 게이미피케이션과 레퍼럴에 이은 3단계, 데이터와 모델을 사용해 성장을 다루는 방법을 소개합니다.

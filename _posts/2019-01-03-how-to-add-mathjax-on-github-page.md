@@ -1,12 +1,12 @@
 ---
 layout: post
-title: GitHub Pages Jekyll Blog 에 MathJax 추가하기
+title: (번역) GitHub Pages Jekyll Blog 에 MathJax 추가하기
 date: 2019-01-03 00:10:00
 toc: true
 toc_sticky: true
 category:
     - github-pages
-tags: 
+tag:
     - github-pages
     - mathjax
     - translation

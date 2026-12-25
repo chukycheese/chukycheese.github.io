@@ -9,6 +9,7 @@ category:
 tag:
     - ai
     - mcp
+    - translation
 mathjax: false
 comment: true
 description: "AI가 데이터베이스에 직접 접근해 인간 전문가처럼 데이터를 분석하는 새로운 워크플로우를 소개하는 번역 글입니다. 단순한 질의응답을 넘어서는 이 변화가 데이터 분석가의 역할을 어떻게 재정의할지 암시합니다."

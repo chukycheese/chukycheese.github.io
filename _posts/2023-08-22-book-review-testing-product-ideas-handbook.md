@@ -1,6 +1,6 @@
 ---
 layout: post
-title: (번역) Testing Product Ideas Handbook
+title: (번역) 프로덕트 아이디어 검증 핸드북 리뷰 (Testing Product Ideas Handbook)
 date: 2023-08-22
 toc: true
 toc_sticky: true
@@ -9,6 +9,7 @@ category:
 tag:
     - book-review
     - product-management
+    - translation
 mathjax: true
 comment: true
 description: Testing Product Ideas Handbook을 소개하는 리뷰 번역 글입니다. A/B 실험만으로 부족한 아이디어 검증을 위해 AFTER 프레임워크의 각 단계를 정리합니다.

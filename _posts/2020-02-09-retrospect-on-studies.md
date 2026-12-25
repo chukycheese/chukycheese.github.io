@@ -7,7 +7,6 @@ toc_sticky: true
 category: retrospect
 tag:
     - retrospect
-    - data-analytics
     - recommendation-system
 mathjax: true
 comment: true

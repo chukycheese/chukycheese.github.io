@@ -7,7 +7,7 @@ toc_sticky: true
 category: data-analytics
 tag:
     - translation
-    - r-studio
+    - rstudio
 mathjax: true
 comment: true
 description: RStudio의 프로젝트와 작업 디렉토리를 초보자 관점에서 소개하는 번역 글입니다. 여전히 setwd()를 사용하고 있다면 프로젝트로 폴더 구조를 정리하는 방법을 확인해볼 수 있습니다.

@@ -8,7 +8,7 @@ category:
     - data-analytics
 tag:
     - product-analytics
-    - product-growth
+    - translation
 mathjax: true
 comment: true
 description: 넷플릭스 기술 블로그의 분석 엔지니어링 시리즈 두 번째 글을 번역한 글입니다. 넷플릭스 게임 사용자의 여정을 상태 기계로 모델링한 사례를 비즈니스와 기술 관점에서 소개합니다.
